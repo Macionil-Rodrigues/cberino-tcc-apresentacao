@@ -1,0 +1,5 @@
+# Resultados da avaliação definitiva
+
+A primeira rodada parou em `R1-Q23` após 51 tentativas devido a HTTP 429. Não houve retry. Os JSON brutos de `tentativas/` são preservados localmente e excluídos da publicação. Os seis arquivos `respostas-parciais/parte-*.jsonl` contêm 51 registros individuais sanitizados com respostas integrais, evidências pseudonimizadas e consumo. Identificadores internos foram omitidos. `relatorio-parcial.md` explica a parada, os denominadores e as limitações. `metricas-recuperacao.csv`, `resumo-estatistico.json`, `evidencias-recuperadas.csv`, `consumo-parcial.csv` e `alertas-revisao.csv` são derivados da coleta. Não sobrescrever os registros existentes.
+
+A retomada registrou as 129 tentativas restantes em seis lotes, sem sobrescrever as 51 iniciais. Os arquivos brutos em `retomada/` permanecem locais. Os 13 arquivos `respostas-retomada/parte-*.jsonl` contêm os 129 registros sanitizados; `respostas-retomada/manifesto-publicacao.json` fixa seus hashes. O [relatório final](../27-relatorio-final-retomada.md) explica os denominadores, as rotas e o custo observado. Q23 original permanece HTTP 429 e não foi repetida automaticamente.

@@ -1,0 +1,14 @@
+{
+  "n_tentativas": 180,
+  "n_notas_propostas": 155,
+  "distribuicao_notas_propostas": {
+    "2": 72,
+    "0": 27,
+    "1": 56
+  },
+  "n_abstencoes_adequadas_propostas": 15,
+  "n_abstencoes_inadequadas_propostas": 3,
+  "n_falhas_catalogo": 6,
+  "n_http_429": 1,
+  "natureza": "AVALIACAO_AUTOMATICA_ASSISTIDA_NAO_HUMANA_NAO_DEFINITIVA"
+}

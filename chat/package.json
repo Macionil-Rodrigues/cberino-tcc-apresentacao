@@ -1,0 +1,17 @@
+{
+  "name": "chat-cberino",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Protótipo local do chat educacional Cberino.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "start:env": "node --env-file=.env server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node --test",
+    "check": "node --check server/server.js && node --check server/app.js && node --check server/services/chatService.js && node --check server/services/mockChatService.js && node --check public/js/app.js && node --check public/js/chat.js && node --check public/js/cberino.js"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "n_citacoes": 285,
+  "n_documento_outro_bioma": 21,
+  "notas_propostas_ia": {
+    "2": 62,
+    "0": 50,
+    "1": 49,
+    "NA": 124
+  },
+  "n_avaliaveis_propostos": 161,
+  "natureza": "TRIAGEM_SEMANTICA_AUTOMATICA_ASSISTIDA_NAO_HUMANA"
+}

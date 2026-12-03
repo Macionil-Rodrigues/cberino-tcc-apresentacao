@@ -1,0 +1,3 @@
+# Respostas individuais sanitizadas da retomada
+
+Uma linha JSON por tentativa, na ordem congelada após os 51 registros iniciais. Perguntas, gabaritos e respostas integrais foram preservados. IDs de sessão, execução n8n, requisição, consumo e versão foram omitidos; IDs de evidência receberam pseudônimos consistentes com a publicação parcial anterior. `source_role=CATALOGO_NAO_EVIDENCIA` identifica links de catálogo que não são citações de evidência. Nessas rotas, `retrieval_metrics_applicable=false` e R6, C e S são `NA`. Campos não observáveis não foram convertidos em zero. O manifesto fixa os hashes dos arquivos públicos. Os JSON brutos e as autorizações permanecem locais.

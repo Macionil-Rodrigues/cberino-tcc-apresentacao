@@ -1,0 +1,158 @@
+{
+  "n_attempts": 180,
+  "n_http_200": 179,
+  "n_rag": 173,
+  "n_catalog": 6,
+  "n_http_429": 1,
+  "n_citations_rag": 285,
+  "n_retrieval_eligible": 131,
+  "n_questions_retrieval_eligible": 44,
+  "retrieval_means_by_attempt": {
+    "recall_at_6": 0.5992366412213741,
+    "precision_at_6": 0.13231552162849872,
+    "hit_at_6": 0.7022900763358778
+  },
+  "retrieval_means_by_question": {
+    "recall_at_6": 0.6022727272727273,
+    "precision_at_6": 0.13257575757575757,
+    "hit_at_6": 0.7045454545454546
+  },
+  "retrieval_cluster_bootstrap_95": {
+    "recall_at_6": [
+      0.4772727272727273,
+      0.7272727272727273
+    ],
+    "precision_at_6": [
+      0.10606060606060605,
+      0.16287878787878787
+    ],
+    "hit_at_6": [
+      0.5681818181818182,
+      0.8409090909090909
+    ]
+  },
+  "latency_seconds": {
+    "mean": 4.494266666666666,
+    "median": 4.053,
+    "sd_sample": 2.381100052332509,
+    "min": 0.006,
+    "p90": 7.4091,
+    "p95": 8.986799999999997,
+    "p99": 12.961810000000005,
+    "max": 14.708
+  },
+  "retrieval_by_book": {
+    "Amazônia": {
+      "n": 21,
+      "recall": 0.42857142857142855,
+      "precision": 0.07142857142857142,
+      "hit": 0.42857142857142855
+    },
+    "Caatinga": {
+      "n": 24,
+      "recall": 0.5,
+      "precision": 0.10416666666666666,
+      "hit": 0.625
+    },
+    "Cerrado": {
+      "n": 23,
+      "recall": 0.7391304347826086,
+      "precision": 0.14492753623188406,
+      "hit": 0.8695652173913043
+    },
+    "Mata Atlântica": {
+      "n": 18,
+      "recall": 0.25,
+      "precision": 0.05555555555555555,
+      "hit": 0.3333333333333333
+    },
+    "Pampa": {
+      "n": 24,
+      "recall": 0.9375,
+      "precision": 0.20833333333333331,
+      "hit": 1
+    },
+    "Pantanal": {
+      "n": 21,
+      "recall": 0.6428571428571428,
+      "precision": 0.19047619047619047,
+      "hit": 0.8571428571428571
+    }
+  },
+  "retrieval_by_category": {
+    "Associação": {
+      "n": 36,
+      "recall": 0.375,
+      "precision": 0.1388888888888889,
+      "hit": 0.6666666666666666
+    },
+    "Factual textual": {
+      "n": 47,
+      "recall": 0.6170212765957447,
+      "precision": 0.1347517730496454,
+      "hit": 0.6808510638297872
+    },
+    "Tabela": {
+      "n": 33,
+      "recall": 0.6363636363636364,
+      "precision": 0.10606060606060605,
+      "hit": 0.6363636363636364
+    },
+    "Visual": {
+      "n": 15,
+      "recall": 1.0,
+      "precision": 0.16666666666666666,
+      "hit": 1
+    }
+  },
+  "retrieval_by_round": {
+    "1": {
+      "n": 43,
+      "recall": 0.5930232558139534,
+      "precision": 0.1317829457364341,
+      "hit": 0.6976744186046512
+    },
+    "2": {
+      "n": 44,
+      "recall": 0.6022727272727273,
+      "precision": 0.13257575757575757,
+      "hit": 0.7045454545454546
+    },
+    "3": {
+      "n": 44,
+      "recall": 0.6022727272727273,
+      "precision": 0.13257575757575757,
+      "hit": 0.7045454545454546
+    }
+  },
+  "counts_status": {
+    "CALCULADO_G_APROVADO_PELO_PROPRIETARIO": 131,
+    "NA_SEM_GOLD_COMPLETO": 24,
+    "NA_GOLD_VAZIO_ABSTENCAO": 18,
+    "NA_SEM_RAG": 7
+  },
+  "questions_pending_gold": [
+    "Q06",
+    "Q07",
+    "Q16",
+    "Q35",
+    "Q36",
+    "Q46",
+    "Q56",
+    "Q57"
+  ],
+  "questions_negative": [
+    "Q10",
+    "Q20",
+    "Q30",
+    "Q40",
+    "Q50",
+    "Q60"
+  ],
+  "ragas_answer_relevancy_eligible": 155,
+  "ragas_faithfulness_eligible": 155,
+  "n_citation_cross_document": 21,
+  "n_citation_not_in_c": 0,
+  "n_citation_page_metadata_mismatch": 0,
+  "gold_status": "G_APROVADO_PELO_PROPRIETARIO_PARCIAL_APOIO_PROVISORIO_NAO_PROMOVIDOS"
+}

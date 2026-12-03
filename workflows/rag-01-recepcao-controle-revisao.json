@@ -1,0 +1,1170 @@
+{
+  "name": "RAG 01 — Recepção, controle e revisão",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cberino-admin/v1/documents",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        -1088
+      ],
+      "id": "7a41e484-371f-44de-ba69-6c3511383d15",
+      "name": "ADMIN-UPLOAD · Webhook",
+      "webhookId": "521f98b3-c368-4152-9a8b-01b03a837f93",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cberinoAdminHdr1",
+          "name": "Cberino Admin Internal Header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO rag.ingestion_runs (\n  incoming_filename,\n  incoming_file_size_bytes,\n  incoming_mime_type,\n  incoming_sha256,\n  pipeline_version,\n  received_at,\n  source_origin,\n  run_status,\n  preliminary_classification,\n  extracted_metadata_snapshot\n)\nVALUES (\n  $1, $2::bigint, $3, $4, $5, $6::timestamptz, $7,\n  'PENDING_REVIEW',\n  'REVIEW_REQUIRED', $8::jsonb\n)\nRETURNING ingestion_run_id, run_status;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.incoming_filename,\n  $json.incoming_file_size_bytes,\n  $json.incoming_mime_type,\n  $json.incoming_sha256,\n  $json.pipeline_version,\n  $json.received_at,\n  $json.source_origin,\n  JSON.stringify($json.upload_metadata)\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        1216,
+        -1088
+      ],
+      "id": "58b7d436-0dac-4cff-a169-db9d4488991c",
+      "name": "ADMIN-UPLOAD · Criar execução",
+      "webhookId": "82c0f7aa-9e6d-437b-8653-af2580a39b26",
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "binaryData": true,
+        "binaryPropertyName": "arquivo",
+        "dataPropertyName": "incoming_sha256"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -1088
+      ],
+      "id": "a1bd055f-ef1a-4466-87b1-3c43dd5770ca",
+      "name": "ADMIN-UPLOAD · SHA-256",
+      "webhookId": "2e4b5216-5cc4-4a99-86bf-23d1d8129838"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst arquivo = item.binary?.arquivo;\n\nif (!arquivo) {\n  throw new Error('Envie o PDF no campo arquivo.');\n}\n\nif (arquivo.mimeType !== 'application/pdf') {\n  throw new Error(`O arquivo enviado não é um PDF. MIME recebido: ${arquivo.mimeType}`);\n}\n\nif (!arquivo.fileName) {\n  throw new Error('PDF sem nome de arquivo.');\n}\n\nconst bytes = await this.helpers.getBinaryDataBuffer(0, 'arquivo');\n\nif (bytes.length < 5) {\n  throw new Error('O arquivo recebido está vazio ou incompleto.');\n}\n\nconst inicio = bytes.subarray(0, Math.min(bytes.length, 1024)).toString('latin1');\nconst posicaoAssinatura = inicio.indexOf('%PDF-');\n\nif (posicaoAssinatura === -1) {\n  const primeirosBytes = bytes.subarray(0, 16).toString('hex');\n  throw new Error(\n    `O conteúdo recebido não possui assinatura de PDF nos primeiros 1024 bytes. ` +\n    `Primeiros bytes (hex): ${primeirosBytes}`\n  );\n}\n\nlet metadata = {};\nconst rawMetadata = item.json?.body?.metadata ?? item.json?.metadata;\nif (rawMetadata !== undefined && rawMetadata !== null && rawMetadata !== '') {\n  try { metadata = typeof rawMetadata === 'string' ? JSON.parse(rawMetadata) : rawMetadata; }\n  catch { throw new Error('Metadados iniciais inválidos.'); }\n}\nif (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {\n  throw new Error('Metadados iniciais inválidos.');\n}\nconst initial = { title: null, classification: null, pdfUrl: null };\nif (metadata.title != null && metadata.title !== '') {\n  if (typeof metadata.title !== 'string' || metadata.title.trim().length > 500) throw new Error('Título inicial inválido.');\n  initial.title = metadata.title.trim();\n}\nif (metadata.classification != null && metadata.classification !== '') {\n  if (!['LIVRO','ARTIGO','DISSERTACAO','TESE','RELATORIO','MANUAL','LEGISLACAO','MATERIAL_DIDATICO','OUTRO'].includes(metadata.classification)) throw new Error('Classificação inicial inválida.');\n  initial.classification = metadata.classification;\n}\nif (metadata.pdfUrl != null && metadata.pdfUrl !== '') {\n  if (typeof metadata.pdfUrl !== 'string' || metadata.pdfUrl.length > 2048 || /\\s/.test(metadata.pdfUrl)) throw new Error('Link público inválido.');\n  if (!metadata.pdfUrl.toLowerCase().startsWith('https://')) throw new Error('Link público inválido.');\n  const authority = metadata.pdfUrl.slice(8).split(/[/?#]/, 1)[0];\n  if (!/^[A-Za-z0-9.-]+(:[0-9]{1,5})?$/.test(authority)) throw new Error('Link público inválido.');\n  initial.pdfUrl = metadata.pdfUrl;\n}\n\nreturn [{\n  json: {\n    upload_metadata: initial,\n    incoming_filename: arquivo.fileName,\n    incoming_file_size_bytes: bytes.length,\n    incoming_mime_type: arquivo.mimeType,\n    received_at: new Date().toISOString(),\n    pipeline_version: 'openai-rag-v1',\n    source_origin: 'ADMIN'\n  },\n  binary: item.binary\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -1088
+      ],
+      "id": "c96869dd-2f97-4640-9bd1-a4c1c579c3a0",
+      "name": "ADMIN-UPLOAD · Validar PDF",
+      "webhookId": "d16310c6-e3d6-46c9-b69b-b579b12f7db0"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, data: { runId: $json.ingestion_run_id, runStatus: $json.run_status, processing: \"async\" } } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1472,
+        -1088
+      ],
+      "id": "b20d5e24-e18c-47a6-8e53-5f8ea7ed95ff",
+      "name": "ADMIN-UPLOAD · Responder recebimento",
+      "webhookId": "cf2a9f62-b4c2-45d8-99cb-4157012d6821"
+    },
+    {
+      "parameters": {
+        "jsCode": "const original = $('ADMIN-UPLOAD · Validar PDF').first();\nconst incomingSha256 = String($input.first().json.incoming_sha256 ?? '').toLowerCase();\nif (!/^[0-9a-f]{64}$/.test(incomingSha256) || !original.binary?.arquivo) {\n  throw new Error('Não foi possível validar o SHA-256 e o PDF original.');\n}\nreturn [{ json: { ...original.json, incoming_sha256: incomingSha256 }, binary: original.binary }];"
+      },
+      "id": "087b9d87-124d-44ee-8c0e-1a812d7ff80c",
+      "name": "ADMIN-UPLOAD · Preparar persistência",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        -1088
+      ],
+      "webhookId": "1a84184a-df74-4986-acb5-f8e62dd966f0"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ '/files/archive/' + $json.incoming_sha256 + '.pdf' }}",
+        "dataPropertyName": "arquivo",
+        "options": {}
+      },
+      "id": "5a5e4ae7-04f7-4026-b992-f8356d5439c0",
+      "name": "ADMIN-UPLOAD · Persistir original por SHA-256",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        -1088
+      ],
+      "webhookId": "83238f22-2eff-4afd-887e-283e81c3b720"
+    },
+    {
+      "parameters": {
+        "path": "cberino-admin/v1/documents",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "692f94a7-efe6-4fa7-8470-086b397224ca",
+      "name": "ADMIN-LIST · Webhook listar",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -768,
+        -448
+      ],
+      "webhookId": "6f904d08-153a-4c4c-876c-198a087c8b1e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cberinoAdminHdr1",
+          "name": "Cberino Admin Internal Header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const query = $input.first().json.query ?? {};\nconst fail = (message) => [{ json: { valid: false, httpStatus: 422, body: { ok: false, error: { code: 'VALIDATION', message, retryable: false } } } }];\nconst statuses = new Set(['PENDING_REVIEW', 'PROCESSING', 'COMPLETED', 'FAILED']);\nconst status = query.status ? String(query.status) : null;\nif (status && !statuses.has(status)) return fail('Status inválido.');\nconst limit = query.limit == null ? 25 : Number(query.limit);\nif (!Number.isInteger(limit) || limit < 1 || limit > 100) return fail('Limite inválido.');\nconst search = query.q == null || query.q === '' ? null : String(query.q).trim();\nif (search && search.length > 200) return fail('Busca inválida.');\nconst pattern = search ? '%' + search.replace(/[\\\\%_]/g, (value) => '\\\\' + value) + '%' : null;\nlet cursorAt = null;\nlet cursorId = null;\nif (query.cursor) {\n  try {\n    const decoded = JSON.parse(Buffer.from(String(query.cursor), 'base64url').toString('utf8'));\n    if (!decoded || typeof decoded.at !== 'string' || typeof decoded.id !== 'string' || Number.isNaN(Date.parse(decoded.at)) || !/^[0-9a-f-]{36}$/i.test(decoded.id)) throw new Error('bad');\n    cursorAt = decoded.at;\n    cursorId = decoded.id;\n  } catch { return fail('Cursor inválido.'); }\n}\nreturn [{ json: { valid: true, limit, queryParameters: [status, pattern, cursorAt, cursorId, limit + 1] } }];"
+      },
+      "id": "520f9d94-bf26-457b-94df-4f3d19d55715",
+      "name": "ADMIN-LIST · Normalizar consulta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -544,
+        -448
+      ],
+      "webhookId": "fc58add2-a447-4271-b8c6-e093eebc4823"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "09e2b2ce-2d8d-4d12-a152-bf388039c56d",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2d4cee74-8ee8-496d-8c43-16b804285f96",
+      "name": "ADMIN-LIST · Consulta válida",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        -448
+      ],
+      "webhookId": "552cf411-1ab6-43aa-a1a8-40d639518a6e"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  r.ingestion_run_id::text AS run_id,\n  r.incoming_filename,\n  r.incoming_sha256,\n  r.incoming_mime_type,\n  r.incoming_file_size_bytes::text AS incoming_size,\n  r.received_at,\n  r.source_origin,\n  r.run_status,\n  r.error_code,\n  r.review_decision,\n  r.reviewed_at,\n  r.reviewed_by_actor_ref,\n  f.document_file_id::text AS file_id,\n  f.original_filename,\n  f.page_count,\n  f.role AS file_role,\n  v.document_version_id::text AS version_id,\n  v.title AS version_title,\n  v.status AS version_status,\n  fam.document_family_id::text AS family_id,\n  fam.canonical_title\nFROM rag.ingestion_runs r\nLEFT JOIN rag.document_files f\n  ON f.document_file_id = COALESCE(\n    r.resulting_document_file_id,\n    r.matched_existing_file_id,\n    r.document_file_id\n  )\nLEFT JOIN rag.document_versions v\n  ON v.document_version_id = COALESCE(\n    r.resulting_document_version_id,\n    r.matched_existing_version_id,\n    f.document_version_id\n  )\nLEFT JOIN rag.document_families fam\n  ON fam.document_family_id = COALESCE(v.document_family_id, r.proposed_family_id)\nWHERE\n  ($1::text IS NULL OR r.run_status = $1)\n  AND (\n    $2::text IS NULL\n    OR r.incoming_filename ILIKE $2 ESCAPE '\\'\n    OR r.incoming_sha256 ILIKE $2 ESCAPE '\\'\n    OR v.title ILIKE $2 ESCAPE '\\'\n    OR fam.canonical_title ILIKE $2 ESCAPE '\\'\n  )\n  AND (\n    $3::timestamptz IS NULL\n    OR r.received_at < $3\n    OR (r.received_at = $3 AND r.ingestion_run_id < $4::uuid)\n  )\nORDER BY r.received_at DESC, r.ingestion_run_id DESC\nLIMIT LEAST($5::integer, 101);",
+        "options": {
+          "queryReplacement": "={{ $json.queryParameters }}"
+        }
+      },
+      "id": "85238b2c-9c41-4d65-af04-06b410b9a4ab",
+      "name": "ADMIN-LIST · Listar no PostgreSQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -80,
+        -544
+      ],
+      "alwaysOutputData": true,
+      "webhookId": "67128405-f7f8-48c1-aeea-b50c50bc2b73",
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $('ADMIN-LIST · Normalizar consulta').first().json;\nconst rows = $input.all().map((item) => item.json).filter((row) => row.run_id);\nconst hasMore = rows.length > request.limit;\nconst visible = hasMore ? rows.slice(0, request.limit) : rows;\nconst items = visible.map((row) => ({\n  runId: row.run_id,\n  incomingFile: { name: row.incoming_filename, sha256: row.incoming_sha256, mime: row.incoming_mime_type, size: row.incoming_size },\n  receivedAt: row.received_at,\n  sourceOrigin: row.source_origin,\n  runStatus: row.run_status,\n  errorCode: row.error_code || null,\n  reviewDecision: row.review_decision,\n  reviewedAt: row.reviewed_at,\n  reviewedBy: row.reviewed_by_actor_ref,\n  effectiveDocument: {\n    familyId: row.family_id,\n    canonicalTitle: row.canonical_title,\n    versionId: row.version_id,\n    versionTitle: row.version_title,\n    versionStatus: row.version_status,\n    fileId: row.file_id,\n    originalFilename: row.original_filename,\n    pageCount: row.page_count,\n    role: row.file_role,\n  },\n}));\nconst last = visible.at(-1);\nconst nextCursor = hasMore && last ? Buffer.from(JSON.stringify({ at: last.received_at, id: last.run_id })).toString('base64url') : null;\nreturn [{ json: { httpStatus: 200, body: { ok: true, data: { items, nextCursor } } } }];"
+      },
+      "id": "e1a965d2-6f37-4d61-a755-141f95dd5a91",
+      "name": "ADMIN-LIST · Montar resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -544
+      ],
+      "webhookId": "f5519253-81e3-4df3-8eb5-f9240541dd9e"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.httpStatus }}"
+        }
+      },
+      "id": "f732d89b-2ce6-4f23-a268-75703e5a9edb",
+      "name": "ADMIN-LIST · Responder lista",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        -544
+      ],
+      "webhookId": "b7be78fd-42e8-4b1b-b439-841678d2e9ba"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.httpStatus }}"
+        }
+      },
+      "id": "fe4a11af-9ab4-4ba4-8434-6520804cc265",
+      "name": "ADMIN-LIST · Responder inválido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        -336
+      ],
+      "webhookId": "4f47bff6-f4f2-4471-86a9-6d3c9a332291"
+    },
+    {
+      "parameters": {
+        "path": "cberino-admin/v1/documents/:ingestionRunId/status",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "57449255-f0c4-4638-b02e-7216c3ff60a9",
+      "name": "ADMIN-STATUS · Webhook status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -768,
+        0
+      ],
+      "webhookId": "cebbfcdf-69e4-49f9-ae52-bb967ecc8636",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cberinoAdminHdr1",
+          "name": "Cberino Admin Internal Header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const runId = String($input.first().json.params?.ingestionRunId ?? '');\nif (!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(runId)) return [{ json: { valid: false, httpStatus: 422, body: { ok: false, error: { code: 'VALIDATION', message: 'Identificador inválido.', retryable: false } } } }];\nreturn [{ json: { valid: true, queryParameters: [runId] } }];"
+      },
+      "id": "bc1e7cf0-9b35-4fe6-82f4-795f16c118d0",
+      "name": "ADMIN-STATUS · Validar identificador",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -544,
+        0
+      ],
+      "webhookId": "9bc2b580-0afa-4b0f-9f1d-d6c9e4384d68"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7370cf63-b74b-49b6-bbf1-76cb8cc82fc3",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "75e913f9-6b30-4923-bf5b-b503ddc5ff75",
+      "name": "ADMIN-STATUS · Identificador válido",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        0
+      ],
+      "webhookId": "4e3ee309-a0e9-42a4-9ac8-cc204533c66e"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  r.ingestion_run_id::text AS run_id,\n  r.incoming_filename,\n  r.incoming_sha256,\n  r.incoming_mime_type,\n  r.incoming_file_size_bytes::text AS incoming_size,\n  r.received_at,\n  r.source_origin,\n  r.run_status,\n  r.preliminary_classification,\n  r.final_classification,\n  r.extracted_metadata_snapshot,\n  r.reviewed_metadata_snapshot,\n  r.review_decision,\n  r.reviewed_at,\n  r.reviewed_by_actor_ref,\n  r.created_chunk_count,\n  r.created_asset_count,\n  r.created_embedding_count,\n  r.error_code,\n  r.error_message_sanitized,\n  fam.document_family_id::text AS family_id,\n  fam.canonical_title,\n  fam.canonical_subtitle,\n  v.document_version_id::text AS version_id,\n  v.title,\n  v.subtitle,\n  v.edition_statement,\n  v.edition_number,\n  v.volume_statement,\n  v.series_name,\n  v.publication_date,\n  v.publication_year,\n  v.publication_month,\n  v.publication_date_precision,\n  v.publication_date_raw,\n  v.publisher,\n  v.publication_place,\n  v.subject,\n  v.status AS version_status,\n  f.document_file_id::text AS file_id,\n  f.original_filename,\n  f.file_sha256,\n  f.mime_type,\n  f.file_size_bytes::text AS file_size,\n  f.page_count,\n  f.role AS file_role,\n  link.pdf_url AS public_pdf_url\nFROM rag.ingestion_runs r\nLEFT JOIN rag.document_files f\n  ON f.document_file_id = COALESCE(\n    r.resulting_document_file_id,\n    r.matched_existing_file_id,\n    r.document_file_id\n  )\nLEFT JOIN rag.document_public_links link ON link.document_file_id = f.document_file_id\nLEFT JOIN rag.document_versions v\n  ON v.document_version_id = COALESCE(\n    r.resulting_document_version_id,\n    r.matched_existing_version_id,\n    f.document_version_id\n  )\nLEFT JOIN rag.document_families fam\n  ON fam.document_family_id = COALESCE(v.document_family_id, r.proposed_family_id)\nWHERE r.ingestion_run_id = $1::uuid;",
+        "options": {
+          "queryReplacement": "={{ $json.queryParameters }}"
+        }
+      },
+      "id": "c747e7e6-8810-4cf9-ad77-7ba2f1a44b96",
+      "name": "ADMIN-STATUS · Consultar status",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -80,
+        -96
+      ],
+      "alwaysOutputData": true,
+      "webhookId": "6fc7aede-1177-4d4f-812b-41302f29d156",
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const row = $input.first().json;\nif (!row.run_id) return [{ json: { httpStatus: 404, body: { ok: false, error: { code: 'NOT_FOUND', message: 'Processamento não encontrado.', retryable: false } } } }];\nlet effectiveState = 'AWAITING_REVIEW';\nif (row.run_status === 'FAILED' || row.version_status === 'FAILED') effectiveState = 'FAILED';\nelse if (row.run_status === 'PROCESSING') effectiveState = 'PROCESSING';\nelse if (row.run_status === 'COMPLETED' && row.version_status === 'CURRENT') effectiveState = 'AVAILABLE';\nelse if (row.run_status === 'COMPLETED' && row.version_status === 'PROCESSING') effectiveState = 'DUPLICATE_PROCESSING';\nelse if (row.version_status === 'SUPERSEDED') effectiveState = 'NOT_QUERYABLE';\nconst data = {\n  runId: row.run_id,\n  incomingFile: { name: row.incoming_filename, sha256: row.incoming_sha256, mime: row.incoming_mime_type, size: row.incoming_size },\n  receivedAt: row.received_at,\n  sourceOrigin: row.source_origin,\n  runStatus: row.run_status,\n  effectiveState,\n  preliminaryClassification: row.preliminary_classification,\n  finalClassification: row.final_classification,\n  extractedMetadata: row.extracted_metadata_snapshot,\n  reviewedMetadata: row.reviewed_metadata_snapshot,\n  reviewDecision: row.review_decision,\n  reviewedAt: row.reviewed_at,\n  reviewedBy: row.reviewed_by_actor_ref,\n  counts: { chunks: row.created_chunk_count, assets: row.created_asset_count, embeddings: row.created_embedding_count },\n  error: row.error_code ? { code: row.error_code, message: row.error_message_sanitized } : null,\n  family: row.family_id ? { id: row.family_id, canonicalTitle: row.canonical_title, subtitle: row.canonical_subtitle } : null,\n  version: row.version_id ? {\n    id: row.version_id, title: row.title, subtitle: row.subtitle,\n    editionStatement: row.edition_statement, editionNumber: row.edition_number,\n    volumeStatement: row.volume_statement, seriesName: row.series_name,\n    publication: { date: row.publication_date, year: row.publication_year, month: row.publication_month, precision: row.publication_date_precision, raw: row.publication_date_raw },\n    publisher: row.publisher, place: row.publication_place, subject: row.subject, status: row.version_status,\n  } : null,\n  file: row.file_id ? { id: row.file_id, originalFilename: row.original_filename, sha256: row.file_sha256, mime: row.mime_type, size: row.file_size, pageCount: row.page_count, role: row.file_role, pdfUrl: row.public_pdf_url } : null,\n};\nreturn [{ json: { httpStatus: 200, body: { ok: true, data } } }];"
+      },
+      "id": "a83a0c64-8a56-45bb-a5ac-264fc1ff52bd",
+      "name": "ADMIN-STATUS · Montar status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -96
+      ],
+      "webhookId": "77ae680e-6dcf-4dea-9625-58dfcadf6c7c"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.httpStatus }}"
+        }
+      },
+      "id": "b1f075c4-b88a-4e69-ba98-cb5c85e10ebe",
+      "name": "ADMIN-STATUS · Responder status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        -96
+      ],
+      "webhookId": "b61ca1d1-b0e5-4d21-9d42-3c7e44d0b9c1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.httpStatus }}"
+        }
+      },
+      "id": "713c63db-77bd-46cc-b336-8c1d9604945c",
+      "name": "ADMIN-STATUS · Responder identificador inválido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        128
+      ],
+      "webhookId": "93c4e661-b260-4798-838d-86ffb88f80e8"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cberino-admin/v1/documents/:ingestionRunId/review",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "31466faf-ac81-4cea-a797-e202a04e07f8",
+      "name": "ADMIN-REVIEW · Webhook revisão",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -976,
+        512
+      ],
+      "webhookId": "89b0b17c-9290-40c9-bd5e-a3bd34b68613",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cberinoAdminHdr1",
+          "name": "Cberino Admin Internal Header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst runId = String(input.params?.ingestionRunId ?? '');\nconst body = input.body;\nconst fail = (message) => [{ json: { valid: false, httpStatus: 422, body: { ok: false, error: { code: 'VALIDATION', message, retryable: false } } } }];\nif (!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(runId)) return fail('Identificador inválido.');\nif (!body || typeof body !== 'object' || Array.isArray(body)) return fail('Corpo inválido.');\nif (!['SAVE', 'APPROVE'].includes(body.action)) return fail('Ação inválida.');\nconst types = new Set(['LIVRO','ARTIGO','DISSERTACAO','TESE','RELATORIO','MANUAL','LEGISLACAO','MATERIAL_DIDATICO','OUTRO']);\nif (!types.has(body.classification)) return fail('Classificação documental inválida.');\nconst familyId = body.familyId == null || body.familyId === '' ? null : String(body.familyId);\nif (familyId && !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(familyId)) return fail('Família inválida.');\nconst m = body.metadata;\nif (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.title !== 'string' || !m.title.trim()) return fail('Título obrigatório.');\nif (m.pdfUrl != null && m.pdfUrl !== '') {\n  if (typeof m.pdfUrl !== 'string' || m.pdfUrl.length > 2048 || /\\s/.test(m.pdfUrl)) return fail('Link público inválido.');\n  if (!m.pdfUrl.toLowerCase().startsWith('https://')) return fail('Link público inválido.');\n  const authority = m.pdfUrl.slice(8).split(/[/?#]/, 1)[0];\n  if (!/^[A-Za-z0-9.-]+(:[0-9]{1,5})?$/.test(authority)) return fail('Link público inválido.');\n}\nif (!['DAY','MONTH','YEAR','UNKNOWN'].includes(m.publicationPrecision)) return fail('Precisão de data inválida.');\nif (!Array.isArray(m.creators) || m.creators.length > 50 || !Array.isArray(m.identifiers) || m.identifiers.length > 20) return fail('Listas de metadados inválidas.');\nconst roles = new Set(['AUTHOR','ORGANIZER','EDITOR','COORDINATOR','COLLABORATOR','OTHER']);\nif (m.creators.some((c) => !c || typeof c.name !== 'string' || !c.name.trim() || !roles.has(c.role))) return fail('Responsável inválido.');\nif (m.identifiers.some((i) => !i || !['ISBN','DOI','OTHER'].includes(i.type) || typeof i.value !== 'string' || !i.value.trim())) return fail('Identificador documental inválido.');\nconst snapshot = { version: 1, classification: body.classification, familyId, metadata: m };\nconst parameters = [\n  runId, JSON.stringify(snapshot), String(body.actor ?? 'local-admin'), familyId,\n  m.title.trim(), m.subtitle, m.editionStatement, m.editionNumber,\n  m.volumeStatement, m.seriesName, m.publicationDate, m.publicationYear,\n  m.publicationMonth, m.publicationPrecision, m.publicationDateRaw,\n  m.publisher, m.publicationPlace, m.subject,\n  JSON.stringify(m.creators), JSON.stringify(m.identifiers),\n];\nreturn [{ json: { valid: true, action: body.action, queryParameters: parameters } }];"
+      },
+      "id": "1e232fc4-4d03-455c-95d1-0b0dc023e97b",
+      "name": "ADMIN-REVIEW · Validar revisão",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -768,
+        512
+      ],
+      "webhookId": "3f38bf48-b4d2-42bf-a2d3-7237505fa525"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "de4c058c-dbf7-40e3-96fb-651348d29c0a",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "96fb7966-9bc3-4362-b97b-d148f349b201",
+      "name": "ADMIN-REVIEW · Revisão válida",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -544,
+        512
+      ],
+      "webhookId": "51ff7609-a17e-4fec-9af1-4b7008299220"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a33d9c8a-a37c-4a9a-8d3c-8b1aaa13b334",
+              "leftValue": "={{ $json.action === \"SAVE\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f589de49-d17d-4b7e-8670-a04a36b49d41",
+      "name": "ADMIN-REVIEW · É somente salvar",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        400
+      ],
+      "webhookId": "ad4afd64-c549-45f5-8c59-3ec5b7d163d4"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH locked AS MATERIALIZED (\n  SELECT ingestion_run_id, run_status, review_decision\n  FROM rag.ingestion_runs\n  WHERE ingestion_run_id = $1::uuid\n  FOR UPDATE\n),\nupdated AS (\n  UPDATE rag.ingestion_runs r\n  SET reviewed_metadata_snapshot = $2::jsonb\n  FROM locked l\n  WHERE r.ingestion_run_id = l.ingestion_run_id\n    AND l.run_status = 'PENDING_REVIEW'\n    AND l.review_decision IS NULL\n    AND jsonb_typeof($2::jsonb) = 'object'\n  RETURNING r.ingestion_run_id\n)\nSELECT\n  CASE\n    WHEN NOT EXISTS (SELECT 1 FROM locked) THEN 'NOT_FOUND'\n    WHEN EXISTS (SELECT 1 FROM updated) THEN 'UPDATED'\n    ELSE 'STATE_CONFLICT'\n  END AS result,\n  (SELECT ingestion_run_id::text FROM updated) AS run_id;",
+        "options": {
+          "queryReplacement": "={{ $json.queryParameters.slice(0, 2) }}"
+        }
+      },
+      "id": "ac449918-e3b3-4173-8604-bc5d335b575a",
+      "name": "ADMIN-REVIEW · Salvar revisão",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -80,
+        304
+      ],
+      "alwaysOutputData": true,
+      "webhookId": "cada5d7b-9fc7-47a5-845a-07f3ba6e48a8",
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH run_locked AS MATERIALIZED (\n  SELECT *\n  FROM rag.ingestion_runs\n  WHERE ingestion_run_id = $1::uuid\n  FOR UPDATE\n),\nguard AS MATERIALIZED (\n  SELECT pg_advisory_xact_lock(hashtextextended(r.incoming_sha256, 0)) AS held\n  FROM run_locked r\n),\nexisting_file AS MATERIALIZED (\n  SELECT f.*\n  FROM rag.document_files f\n  JOIN run_locked r ON f.file_sha256 = r.incoming_sha256\n  JOIN guard g ON true\n  FOR UPDATE OF f\n),\nexisting_version AS MATERIALIZED (\n  SELECT v.*\n  FROM rag.document_versions v\n  JOIN existing_file f ON f.document_version_id = v.document_version_id\n  FOR UPDATE OF v\n),\nduplicate_update AS (\n  UPDATE rag.ingestion_runs r\n  SET matched_existing_file_id = f.document_file_id,\n      matched_existing_version_id = v.document_version_id,\n      resulting_document_file_id = f.document_file_id,\n      resulting_document_version_id = v.document_version_id,\n      proposed_family_id = v.document_family_id,\n      reviewed_metadata_snapshot = $2::jsonb,\n      review_decision = 'APPROVED',\n      reviewed_at = now(),\n      reviewed_by_actor_ref = $3::text,\n      final_classification = 'DUPLICATE_EXACT',\n      run_status = 'COMPLETED',\n      completed_at = now()\n  FROM existing_file f\n  JOIN existing_version v ON v.document_version_id = f.document_version_id\n  WHERE r.ingestion_run_id = $1::uuid\n    AND r.run_status = 'PENDING_REVIEW'\n    AND r.review_decision IS NULL\n    AND v.status IN ('CURRENT', 'PROCESSING')\n  RETURNING r.ingestion_run_id, f.document_file_id, v.document_version_id\n),\nnew_family AS (\n  INSERT INTO rag.document_families (\n    canonical_title, normalized_title, canonical_subtitle\n  )\n  SELECT\n    $5::text,\n    lower(regexp_replace(btrim($5::text), '\\s+', ' ', 'g')),\n    $6::text\n  FROM run_locked r\n  JOIN guard g ON true\n  WHERE r.run_status = 'PENDING_REVIEW'\n    AND r.review_decision IS NULL\n    AND NOT EXISTS (SELECT 1 FROM existing_file)\n    AND $4::uuid IS NULL\n  RETURNING document_family_id, canonical_title, canonical_subtitle\n),\nchosen_family AS MATERIALIZED (\n  SELECT document_family_id, canonical_title, canonical_subtitle\n  FROM new_family\n  UNION ALL\n  SELECT fam.document_family_id, fam.canonical_title, fam.canonical_subtitle\n  FROM rag.document_families fam\n  CROSS JOIN run_locked r\n  CROSS JOIN guard g\n  WHERE fam.document_family_id = $4::uuid\n    AND r.run_status = 'PENDING_REVIEW'\n    AND r.review_decision IS NULL\n    AND NOT EXISTS (SELECT 1 FROM existing_file)\n),\nnew_version AS (\n  INSERT INTO rag.document_versions (\n    document_family_id, title, subtitle, edition_statement, edition_number,\n    volume_statement, series_name, publication_date, publication_year,\n    publication_month, publication_date_precision, publication_date_raw,\n    publisher, publication_place, subject, status\n  )\n  SELECT\n    fam.document_family_id, $5::text, $6::text, $7::text, $8::integer,\n    $9::text, $10::text, $11::date, $12::smallint, $13::smallint,\n    $14::text, $15::text, $16::text, $17::text, $18::text, 'PROCESSING'\n  FROM chosen_family fam\n  CROSS JOIN run_locked r\n  WHERE r.run_status = 'PENDING_REVIEW'\n    AND r.review_decision IS NULL\n    AND NOT EXISTS (SELECT 1 FROM existing_file)\n  RETURNING document_version_id, document_family_id\n),\nnew_file AS (\n  INSERT INTO rag.document_files (\n    document_version_id, original_filename, file_sha256, mime_type,\n    file_size_bytes, storage_reference, uploaded_at, source_origin, role\n  )\n  SELECT\n    v.document_version_id,\n    r.incoming_filename,\n    r.incoming_sha256,\n    r.incoming_mime_type,\n    r.incoming_file_size_bytes,\n    '/files/archive/' || r.incoming_sha256 || '.pdf',\n    r.received_at,\n    'ADMIN',\n    'PRIMARY'\n  FROM new_version v\n  CROSS JOIN run_locked r\n  RETURNING document_file_id, document_version_id\n),\nnew_run_update AS (\n  UPDATE rag.ingestion_runs r\n  SET document_file_id = f.document_file_id,\n      proposed_family_id = v.document_family_id,\n      resulting_document_file_id = f.document_file_id,\n      resulting_document_version_id = v.document_version_id,\n      reviewed_metadata_snapshot = $2::jsonb,\n      review_decision = 'APPROVED',\n      reviewed_at = now(),\n      reviewed_by_actor_ref = $3::text,\n      final_classification = CASE WHEN $4::uuid IS NULL THEN 'NEW_DOCUMENT' ELSE 'NEW_VERSION' END,\n      run_status = 'PROCESSING',\n      started_processing_at = COALESCE(r.started_processing_at, now())\n  FROM new_file f\n  JOIN new_version v ON v.document_version_id = f.document_version_id\n  WHERE r.ingestion_run_id = $1::uuid\n  RETURNING r.ingestion_run_id, f.document_file_id, v.document_version_id\n),\nnew_file_link AS (\n  UPDATE rag.document_files f\n  SET active_ingestion_run_id = u.ingestion_run_id,\n      updated_at = now()\n  FROM new_run_update u\n  WHERE f.document_file_id = u.document_file_id\n  RETURNING f.document_file_id\n),\npublic_link_target AS (\n  SELECT document_file_id FROM new_run_update\n  UNION ALL\n  SELECT document_file_id FROM duplicate_update\n),\nnew_public_link AS (\n  INSERT INTO rag.document_public_links (document_file_id, pdf_url, link_label)\n  SELECT document_file_id, $2::jsonb #>> '{metadata,pdfUrl}', 'PDF público'\n  FROM public_link_target\n  WHERE nullif($2::jsonb #>> '{metadata,pdfUrl}', '') IS NOT NULL\n  ON CONFLICT (document_file_id) DO NOTHING\n  RETURNING document_file_id\n),\ncreator_rows AS MATERIALIZED (\n  SELECT\n    uuidv7() AS creator_id,\n    btrim(e.item->>'name') AS canonical_name,\n    lower(regexp_replace(btrim(e.item->>'name'), '\\s+', ' ', 'g')) AS normalized_name,\n    e.item->>'role' AS role,\n    nullif(btrim(e.item->>'roleLabel'), '') AS role_label,\n    e.ordinality::integer AS position\n  FROM jsonb_array_elements($19::jsonb) WITH ORDINALITY AS e(item, ordinality)\n  WHERE EXISTS (SELECT 1 FROM new_version)\n),\ninserted_creators AS (\n  INSERT INTO rag.creators (creator_id, canonical_name, normalized_name, creator_kind)\n  SELECT creator_id, canonical_name, normalized_name, 'PERSON'\n  FROM creator_rows\n  RETURNING creator_id\n),\ninserted_document_creators AS (\n  INSERT INTO rag.document_creators (\n    document_version_id, creator_id, role, role_label_raw, display_name, position\n  )\n  SELECT\n    v.document_version_id,\n    cr.creator_id,\n    cr.role,\n    cr.role_label,\n    cr.canonical_name,\n    cr.position\n  FROM creator_rows cr\n  JOIN inserted_creators ic ON ic.creator_id = cr.creator_id\n  CROSS JOIN new_version v\n  RETURNING document_creator_id\n),\nidentifier_rows AS MATERIALIZED (\n  SELECT\n    uuidv7() AS identifier_id,\n    e.item->>'type' AS identifier_type,\n    btrim(e.item->>'value') AS identifier_value,\n    lower(regexp_replace(btrim(e.item->>'value'), '\\s+', '', 'g')) AS normalized_value\n  FROM jsonb_array_elements($20::jsonb) AS e(item)\n  WHERE EXISTS (SELECT 1 FROM new_version)\n),\ninserted_identifiers AS (\n  INSERT INTO rag.document_identifiers (\n    document_identifier_id, document_version_id, identifier_type,\n    identifier_value, normalized_value\n  )\n  SELECT\n    ir.identifier_id,\n    v.document_version_id,\n    ir.identifier_type,\n    ir.identifier_value,\n    ir.normalized_value\n  FROM identifier_rows ir\n  CROSS JOIN new_version v\n  RETURNING document_identifier_id\n)\nSELECT\n  CASE\n    WHEN NOT EXISTS (SELECT 1 FROM run_locked) THEN 'NOT_FOUND'\n    WHEN EXISTS (\n      SELECT 1 FROM run_locked\n      WHERE review_decision = 'APPROVED'\n        AND run_status IN ('PROCESSING', 'COMPLETED')\n        AND reviewed_metadata_snapshot = $2::jsonb\n    ) THEN 'ALREADY_APPROVED'\n    WHEN EXISTS (\n      SELECT 1 FROM run_locked\n      WHERE review_decision = 'APPROVED'\n        AND reviewed_metadata_snapshot IS DISTINCT FROM $2::jsonb\n    ) THEN 'APPROVED_WITH_DIFFERENT_METADATA'\n    WHEN (SELECT run_status FROM run_locked) <> 'PENDING_REVIEW' THEN 'STATE_CONFLICT'\n    WHEN EXISTS (SELECT 1 FROM existing_file)\n      AND NOT EXISTS (SELECT 1 FROM existing_version WHERE status IN ('CURRENT', 'PROCESSING'))\n      THEN 'DUPLICATE_STATE_CONFLICT'\n    WHEN EXISTS (SELECT 1 FROM duplicate_update) THEN 'DUPLICATE_LINKED'\n    WHEN NOT EXISTS (SELECT 1 FROM existing_file)\n      AND $4::uuid IS NOT NULL\n      AND NOT EXISTS (SELECT 1 FROM chosen_family)\n      THEN 'FAMILY_NOT_FOUND'\n    WHEN EXISTS (SELECT 1 FROM new_run_update) THEN 'APPROVED_FOR_PROCESSING'\n    ELSE 'CONFLICT'\n  END AS result,\n  COALESCE(\n    (SELECT ingestion_run_id::text FROM duplicate_update),\n    (SELECT ingestion_run_id::text FROM new_run_update),\n    (SELECT ingestion_run_id::text FROM run_locked)\n  ) AS run_id,\n  COALESCE(\n    (SELECT document_file_id::text FROM duplicate_update),\n    (SELECT document_file_id::text FROM new_run_update),\n    (SELECT resulting_document_file_id::text FROM run_locked)\n  ) AS file_id,\n  COALESCE(\n    (SELECT document_version_id::text FROM duplicate_update),\n    (SELECT document_version_id::text FROM new_run_update),\n    (SELECT resulting_document_version_id::text FROM run_locked)\n  ) AS version_id;",
+        "options": {
+          "queryReplacement": "={{ $json.queryParameters }}"
+        }
+      },
+      "id": "3872b0ea-1067-4acf-aef6-0a2ae4d00378",
+      "name": "ADMIN-REVIEW · Aprovar documento",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -80,
+        512
+      ],
+      "alwaysOutputData": true,
+      "webhookId": "ed428a50-65b0-4a59-896c-01b3441ce42a",
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const row = $input.first().json;\nconst success = new Set(['UPDATED','ALREADY_APPROVED','DUPLICATE_LINKED','APPROVED_FOR_PROCESSING']);\nconst notFound = row.result === 'NOT_FOUND' || row.result === 'FAMILY_NOT_FOUND';\nconst httpStatus = success.has(row.result) ? 200 : notFound ? 404 : 409;\nconst messages = {\n  UPDATED: 'Revisão salva.',\n  ALREADY_APPROVED: 'O documento já estava aprovado com estes metadados.',\n  DUPLICATE_LINKED: 'PDF idêntico vinculado ao documento existente.',\n  APPROVED_FOR_PROCESSING: 'Documento aprovado e enviado para processamento.',\n  NOT_FOUND: 'Processamento não encontrado.',\n  FAMILY_NOT_FOUND: 'Família informada não foi encontrada.',\n  APPROVED_WITH_DIFFERENT_METADATA: 'O documento já foi aprovado com outros metadados.',\n  DUPLICATE_STATE_CONFLICT: 'A cópia existente não está em um estado reutilizável.',\n  STATE_CONFLICT: 'O documento não está mais aguardando revisão.',\n  CONFLICT: 'Não foi possível concluir por conflito de estado.',\n};\nif (!success.has(row.result)) return [{ json: { httpStatus, body: { ok: false, error: { code: notFound ? 'NOT_FOUND' : 'CONFLICT', message: messages[row.result] || messages.CONFLICT, retryable: false } } } }];\nreturn [{ json: { httpStatus, body: { ok: true, data: { result: row.result, runId: row.run_id, fileId: row.file_id ?? null, versionId: row.version_id ?? null, message: messages[row.result] } } } }];"
+      },
+      "id": "150ac027-1990-499d-a68b-099120be3a50",
+      "name": "ADMIN-REVIEW · Montar resposta salvar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        304
+      ],
+      "webhookId": "6289d52b-60e1-4991-8e4a-37136c7e2625"
+    },
+    {
+      "parameters": {
+        "jsCode": "const row = $input.first().json;\nconst success = new Set(['UPDATED','ALREADY_APPROVED','DUPLICATE_LINKED','APPROVED_FOR_PROCESSING']);\nconst notFound = row.result === 'NOT_FOUND' || row.result === 'FAMILY_NOT_FOUND';\nconst httpStatus = success.has(row.result) ? 200 : notFound ? 404 : 409;\nconst messages = {\n  UPDATED: 'Revisão salva.',\n  ALREADY_APPROVED: 'O documento já estava aprovado com estes metadados.',\n  DUPLICATE_LINKED: 'PDF idêntico vinculado ao documento existente.',\n  APPROVED_FOR_PROCESSING: 'Documento aprovado e enviado para processamento.',\n  NOT_FOUND: 'Processamento não encontrado.',\n  FAMILY_NOT_FOUND: 'Família informada não foi encontrada.',\n  APPROVED_WITH_DIFFERENT_METADATA: 'O documento já foi aprovado com outros metadados.',\n  DUPLICATE_STATE_CONFLICT: 'A cópia existente não está em um estado reutilizável.',\n  STATE_CONFLICT: 'O documento não está mais aguardando revisão.',\n  CONFLICT: 'Não foi possível concluir por conflito de estado.',\n};\nif (!success.has(row.result)) return [{ json: { httpStatus, body: { ok: false, error: { code: notFound ? 'NOT_FOUND' : 'CONFLICT', message: messages[row.result] || messages.CONFLICT, retryable: false } } } }];\nreturn [{ json: { httpStatus, body: { ok: true, data: { result: row.result, runId: row.run_id, fileId: row.file_id ?? null, versionId: row.version_id ?? null, message: messages[row.result] } } } }];"
+      },
+      "id": "079be879-69bf-4f0e-87fc-7245536868fc",
+      "name": "ADMIN-REVIEW · Montar resposta aprovar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        512
+      ],
+      "webhookId": "0e7ac9ae-1878-4a69-a1b6-c57a431cc62b"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.httpStatus }}"
+        }
+      },
+      "id": "1eb38c2c-3e6c-497d-8ff9-85bb6e5dd3c9",
+      "name": "ADMIN-REVIEW · Responder salvamento",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        304
+      ],
+      "webhookId": "af22e8cc-09fd-4c5c-ad4f-54cc1bec1838"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.httpStatus }}"
+        }
+      },
+      "id": "d7fb2015-d6b6-4784-9d48-daaee8deaeb3",
+      "name": "ADMIN-REVIEW · Responder aprovação",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        512
+      ],
+      "webhookId": "cb234b19-a025-432b-93d1-28460bcc41ce"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.httpStatus }}"
+        }
+      },
+      "id": "5e02c91a-5eb8-4dbd-a764-4ae0bbff9c07",
+      "name": "ADMIN-REVIEW · Responder revisão inválida",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        688
+      ],
+      "webhookId": "d1060493-ba8d-4d8d-828d-72d506c5dd82"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rag-01/receber-pdf",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        960
+      ],
+      "id": "9264e76d-c7b6-48da-b170-873ce7d12bcd",
+      "name": "LEGACY-UPLOAD · Webhook",
+      "webhookId": "8a852439-1994-412d-9554-f702eb3e2c69",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TaF0el7baEcP3ANL",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO rag.ingestion_runs (\n  incoming_filename,\n  incoming_file_size_bytes,\n  incoming_mime_type,\n  incoming_sha256,\n  pipeline_version,\n  received_at,\n  source_origin,\n  run_status,\n  preliminary_classification\n)\nVALUES (\n  $1, $2::bigint, $3, $4, $5, $6::timestamptz, $7,\n  'PENDING_REVIEW',\n  'REVIEW_REQUIRED'\n)\nRETURNING ingestion_run_id, run_status;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.incoming_filename,\n  $json.incoming_file_size_bytes,\n  $json.incoming_mime_type,\n  $json.incoming_sha256,\n  $json.pipeline_version,\n  $json.received_at,\n  $json.source_origin\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        1216,
+        960
+      ],
+      "id": "7ba6062d-dfe4-4274-b387-f36898a8a833",
+      "name": "LEGACY-UPLOAD · Criar execução",
+      "webhookId": "53b3fa23-e5ed-4f47-86bb-9c9a50617282",
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "binaryData": true,
+        "binaryPropertyName": "arquivo",
+        "dataPropertyName": "incoming_sha256"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        432,
+        960
+      ],
+      "id": "de1951f1-f986-44c8-94c4-ac7c7fa1ee19",
+      "name": "LEGACY-UPLOAD · SHA-256",
+      "webhookId": "5054bbcf-e950-49b1-8db1-ca5f730eff72"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst arquivo = item.binary?.arquivo;\n\nif (!arquivo) {\n  throw new Error('Envie o PDF no campo arquivo.');\n}\n\nif (arquivo.mimeType !== 'application/pdf') {\n  throw new Error(`O arquivo enviado não é um PDF. MIME recebido: ${arquivo.mimeType}`);\n}\n\nif (!arquivo.fileName) {\n  throw new Error('PDF sem nome de arquivo.');\n}\n\nconst bytes = await this.helpers.getBinaryDataBuffer(0, 'arquivo');\n\nif (bytes.length < 5) {\n  throw new Error('O arquivo recebido está vazio ou incompleto.');\n}\n\nconst inicio = bytes.subarray(0, Math.min(bytes.length, 1024)).toString('latin1');\nconst posicaoAssinatura = inicio.indexOf('%PDF-');\n\nif (posicaoAssinatura === -1) {\n  const primeirosBytes = bytes.subarray(0, 16).toString('hex');\n  throw new Error(\n    `O conteúdo recebido não possui assinatura de PDF nos primeiros 1024 bytes. ` +\n    `Primeiros bytes (hex): ${primeirosBytes}`\n  );\n}\n\nreturn [{\n  json: {\n    incoming_filename: arquivo.fileName,\n    incoming_file_size_bytes: bytes.length,\n    incoming_mime_type: arquivo.mimeType,\n    received_at: new Date().toISOString(),\n    pipeline_version: 'openai-rag-v1',\n    source_origin: 'WEBHOOK'\n  },\n  binary: item.binary\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        960
+      ],
+      "id": "e4970869-7016-4f1f-957e-018cf1c8b83c",
+      "name": "LEGACY-UPLOAD · Validar PDF",
+      "webhookId": "7a2427a1-54a9-463f-99d1-8155e29a1770"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, data: { runId: $json.ingestion_run_id, runStatus: $json.run_status, processing: \"async\" } } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1472,
+        960
+      ],
+      "id": "9b957275-6b7b-45d1-b0bb-6d1850eec2a2",
+      "name": "LEGACY-UPLOAD · Responder recebimento",
+      "webhookId": "1eb708f6-15f6-47e8-abef-83c72a27df02"
+    },
+    {
+      "parameters": {
+        "jsCode": "const original = $('LEGACY-UPLOAD · Validar PDF').first();\nconst incomingSha256 = String($input.first().json.incoming_sha256 ?? '').toLowerCase();\nif (!/^[0-9a-f]{64}$/.test(incomingSha256) || !original.binary?.arquivo) {\n  throw new Error('Não foi possível validar o SHA-256 e o PDF original.');\n}\nreturn [{ json: { ...original.json, incoming_sha256: incomingSha256 }, binary: original.binary }];"
+      },
+      "id": "2bf15e2a-75f8-4654-aa8f-43f1e3596dd5",
+      "name": "LEGACY-UPLOAD · Preparar persistência",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        960
+      ],
+      "webhookId": "a1e08814-a7b9-4ed1-b2a4-1132b1b0d70d"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ '/files/archive/' + $json.incoming_sha256 + '.pdf' }}",
+        "dataPropertyName": "arquivo",
+        "options": {}
+      },
+      "id": "319436b9-c03c-4546-8449-43a51e10d8ce",
+      "name": "LEGACY-UPLOAD · Persistir original por SHA-256",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        960
+      ],
+      "webhookId": "91aa0ae5-c63f-45ea-ad2d-6f1ec966bfce"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "ADMIN-UPLOAD · Webhook": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-UPLOAD · Validar PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-UPLOAD · Validar PDF": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-UPLOAD · SHA-256",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-UPLOAD · SHA-256": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-UPLOAD · Preparar persistência",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-UPLOAD · Preparar persistência": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-UPLOAD · Persistir original por SHA-256",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-UPLOAD · Persistir original por SHA-256": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-UPLOAD · Criar execução",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-UPLOAD · Criar execução": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-UPLOAD · Responder recebimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-LIST · Webhook listar": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-LIST · Normalizar consulta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-LIST · Normalizar consulta": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-LIST · Consulta válida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-LIST · Consulta válida": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-LIST · Listar no PostgreSQL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ADMIN-LIST · Responder inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-LIST · Listar no PostgreSQL": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-LIST · Montar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-LIST · Montar resposta": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-LIST · Responder lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-STATUS · Webhook status": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-STATUS · Validar identificador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-STATUS · Validar identificador": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-STATUS · Identificador válido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-STATUS · Identificador válido": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-STATUS · Consultar status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ADMIN-STATUS · Responder identificador inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-STATUS · Consultar status": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-STATUS · Montar status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-STATUS · Montar status": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-STATUS · Responder status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-REVIEW · Webhook revisão": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-REVIEW · Validar revisão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-REVIEW · Validar revisão": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-REVIEW · Revisão válida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-REVIEW · Revisão válida": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-REVIEW · É somente salvar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ADMIN-REVIEW · Responder revisão inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-REVIEW · É somente salvar": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-REVIEW · Salvar revisão",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ADMIN-REVIEW · Aprovar documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-REVIEW · Salvar revisão": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-REVIEW · Montar resposta salvar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-REVIEW · Aprovar documento": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-REVIEW · Montar resposta aprovar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-REVIEW · Montar resposta salvar": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-REVIEW · Responder salvamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADMIN-REVIEW · Montar resposta aprovar": {
+      "main": [
+        [
+          {
+            "node": "ADMIN-REVIEW · Responder aprovação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LEGACY-UPLOAD · Webhook": {
+      "main": [
+        [
+          {
+            "node": "LEGACY-UPLOAD · Validar PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LEGACY-UPLOAD · Validar PDF": {
+      "main": [
+        [
+          {
+            "node": "LEGACY-UPLOAD · SHA-256",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LEGACY-UPLOAD · SHA-256": {
+      "main": [
+        [
+          {
+            "node": "LEGACY-UPLOAD · Preparar persistência",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LEGACY-UPLOAD · Preparar persistência": {
+      "main": [
+        [
+          {
+            "node": "LEGACY-UPLOAD · Persistir original por SHA-256",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LEGACY-UPLOAD · Persistir original por SHA-256": {
+      "main": [
+        [
+          {
+            "node": "LEGACY-UPLOAD · Criar execução",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LEGACY-UPLOAD · Criar execução": {
+      "main": [
+        [
+          {
+            "node": "LEGACY-UPLOAD · Responder recebimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "versionId": "a3269b3a-ca60-4505-bfc6-e66e9cd8cb8b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "179d206c280b91424dfcf693b1eb59eeefbad80851f047f1762fad0849efc38b"
+  },
+  "nodeGroups": [],
+  "id": "rag01OpenAIv1",
+  "tags": []
+}

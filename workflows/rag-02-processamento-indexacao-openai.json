@@ -1,0 +1,936 @@
+{
+  "name": "RAG 02 — Processamento e indexação OpenAI",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6eeaee74-f0d5-4ace-bbb6-b114374b209e",
+      "name": "Executar piloto manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1424,
+        -720
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{\n  synthetic:true,\n  content_text:'Amostra sintética sem dados do projeto: o bioma de teste possui estação seca e estação chuvosa.',\n  page_number:null,\n  title:'Documento sintético de validação',\n  imageDataUri:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAABmElEQVR42u3csVEDQRBFQQWBTWDETi5AFQlgCL2Z3f6lCF6fcTeGHm+W7iEBAAA2BODLXjIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAABgAAAYAgAEAYAAAGAAABgCAAQBgAADYUwDePz5/fgCC/aYHEKcHEKcH0NcHUKb3FhSnBxCk9x0QpwfQ1wdQpgcQpwcQpwcQpwfwX+n/Xh9A9uAD6NMDiNMDiNMDiNMD6OsDKNMDiNMDiNMDiNMDeNo5AcC+B/9qgCHpbwQYlf4ugIHpbwEYm/4KgOH1TwaYn/5YgC3pDwTYlf4ogI3pDwGYcE64F2B1+t0AB6TfCnBM+n0Ah6XfBHBk+jUAB9efDnB2+tEAN6QfCnBP+nEAt6UfBLD9nLAb4Nr0PcDl6UsA6TMA6TMA6UsA9TMA6TMA6TMA6TMA6TOAm88JPYD0GYD0GYD0GYD0GYD0JYD6GYD0GYD0GYD0GYD0GYBzwlAAmTIAgTIAaTIA/xk3/RZkAAAYAAAGAIABAGAAABgAAPZMAHv9AAAAYOG+AeEDOaP8HGrvAAAAAElFTkSuQmCC'\n}}];"
+      },
+      "id": "fde3d902-2315-47e0-8665-46c02bcc41f0",
+      "name": "Selecionar amostra piloto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1184,
+        -720
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const sample = $input.first().json;\nreturn [{json:{sample, startedAt: Date.now(), requestBody:{model:'text-embedding-3-small',dimensions:1536,encoding_format:'float',input:[sample.content_text]}}}];"
+      },
+      "id": "dbc67e74-0dab-453d-9dbe-edb7fd484926",
+      "name": "Preparar embedding piloto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -896,
+        -880
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.requestBody) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "b7e810f6-fb45-4890-b422-2b021199eb4f",
+      "name": "OpenAI · Embedding piloto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -624,
+        -880
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "openAiApi": {
+          "id": "ZBPtxVdUZYMPswVf",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\nconst request = $('Preparar embedding piloto').first().json;\nconst vector = response.data?.[0]?.embedding;\nif (!Array.isArray(vector) || vector.length !== 1536 || vector.some(v => typeof v !== 'number' || !Number.isFinite(v))) throw new Error('Embedding piloto não retornou 1536 números finitos.');\nreturn [{json:{sample:request.sample, model:response.model, dimensions:vector.length, usage:response.usage ?? {}, latencyMs:Date.now()-request.startedAt}}];"
+      },
+      "id": "f66658e7-4828-4bc9-96a9-c8e8495f8da6",
+      "name": "Validar embedding piloto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        -880
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nINSERT INTO rag.pilot_results (\n  pipeline_config_hash, sample_label, sample_reference, test_type, status, observed_result, notes\n) VALUES ($1, 'embedding-texto-existente', $2::jsonb, 'EMBEDDING', 'VALIDATED', $3::jsonb, 'Autenticação e dimensão observadas pela execução manual do RAG 02.')\nRETURNING pilot_result_id, status;",
+        "options": {
+          "queryReplacement": "={{ [\n  '48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0',\n  JSON.stringify({chunkId:$json.sample.chunk_id,runId:$json.sample.ingestion_run_id}),\n  JSON.stringify({model:$json.model,dimensions:$json.dimensions,usage:$json.usage,latencyMs:$json.latencyMs})\n] }}"
+        }
+      },
+      "id": "c7a77b29-682d-4d17-a6c5-bd8c1c227eb8",
+      "name": "Registrar embedding piloto",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        -64,
+        -880
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const sample = $('Selecionar amostra piloto').first().json;\nconst requestBody = {model:'gpt-4o-mini-2024-07-18',input:[{role:'user',content:[{type:'input_text',text:'Analise somente o que está visível. Esta é uma imagem sintética mínima usada apenas para validar autenticação, visão e schema; não contém dados do projeto. Use null para valores ilegíveis e registre as limitações.'},{type:'input_image',image_url:sample.imageDataUri,detail:'low'}]}],text:{format:{type:'json_schema',name:'visual_evidence',strict:true,schema:{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"type\",\"caption\",\"visible_elements\",\"axes\",\"labels\",\"readable_values\",\"observed_relations\",\"interpretation\",\"limitations\"],\"properties\":{\"type\":{\"type\":\"string\",\"enum\":[\"MAP\",\"CHART\",\"TABLE\",\"DIAGRAM\",\"PHOTO\",\"ILLUSTRATION\",\"OTHER\"]},\"caption\":{\"type\":[\"string\",\"null\"]},\"visible_elements\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"axes\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"label\",\"unit\"],\"properties\":{\"label\":{\"type\":[\"string\",\"null\"]},\"unit\":{\"type\":[\"string\",\"null\"]}}}},\"labels\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"readable_values\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"label\",\"value\",\"unit\"],\"properties\":{\"label\":{\"type\":[\"string\",\"null\"]},\"value\":{\"type\":[\"string\",\"null\"]},\"unit\":{\"type\":[\"string\",\"null\"]}}}},\"observed_relations\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"interpretation\":{\"type\":[\"string\",\"null\"]},\"limitations\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}}},max_output_tokens:500,temperature:0.1};\nreturn [{json:{sample,startedAt:Date.now(),requestBody}}];"
+      },
+      "id": "0a7a8b54-fe7d-4fe8-8e33-7d67afd80c9b",
+      "name": "Preparar visão piloto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -624,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.requestBody) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "150504d6-2ab1-4712-aa68-27fb65176e35",
+      "name": "OpenAI · Visão piloto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -336,
+        -560
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "openAiApi": {
+          "id": "ZBPtxVdUZYMPswVf",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response=$input.first().json; const request=$('Preparar visão piloto').first().json;\nconst text=response.output?.flatMap(x=>x.content??[]).find(x=>x.type==='output_text')?.text;\nif(typeof text!=='string') throw new Error('Resposta visual piloto sem output_text.');\nlet parsed; try{parsed=JSON.parse(text);}catch{throw new Error('Resposta visual piloto não contém JSON válido.');}\nconst required=['type','caption','visible_elements','axes','labels','readable_values','observed_relations','interpretation','limitations'];\nif(required.some(k=>!(k in parsed))) throw new Error('Resposta visual piloto não aderiu ao schema.');\nreturn [{json:{sample:request.sample,analysis:parsed,model:response.model,usage:response.usage??{},requestId:response.id??null,latencyMs:Date.now()-request.startedAt}}];"
+      },
+      "id": "1bb6dbd3-0195-4969-a9a0-658e5c78c698",
+      "name": "Validar visão piloto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nINSERT INTO rag.pilot_results (\n  pipeline_config_hash, sample_label, sample_reference, test_type, status, observed_result, notes\n) VALUES ($1, 'figura-existente', $2::jsonb, 'VISION', 'VALIDATED', $3::jsonb, 'Schema visual validado; fidelidade factual ainda requer revisão humana da imagem.')\nRETURNING pilot_result_id, status;",
+        "options": {
+          "queryReplacement": "={{ [\n  '48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0',\n  JSON.stringify({runId:$json.sample.ingestion_run_id,pdfPage:$json.sample.page_number,imageRef:$json.sample.image_storage_reference}),\n  JSON.stringify({model:$json.model,analysis:$json.analysis,usage:$json.usage,requestId:$json.requestId,latencyMs:$json.latencyMs})\n] }}"
+        }
+      },
+      "id": "26bdcfa5-89b2-4914-beb9-be73aab19392",
+      "name": "Registrar visão piloto",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        -560
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cberino-admin/v1/process-next",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "8d3ca8f6-94b8-41d4-b2ac-d776b2b60083",
+      "name": "Chamada manual do painel",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1424,
+        128
+      ],
+      "webhookId": "1b05d3bd-7e33-44fe-aa2c-0f9e42a7bc19",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cberinoAdminHdr1",
+          "name": "Cberino Admin Internal Header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nWITH recovered AS (\n  UPDATE rag.processing_tasks\n  SET status = CASE WHEN attempt_count >= max_attempts THEN 'FAILED' ELSE 'PENDING' END,\n      available_at = CASE WHEN attempt_count >= max_attempts THEN available_at ELSE now() + make_interval(secs => LEAST(300, 5 * power(2, attempt_count)::integer)) END,\n      locked_at = NULL,\n      error_code = CASE WHEN attempt_count >= max_attempts THEN 'MAX_ATTEMPTS' ELSE 'STALE_LOCK_RECOVERED' END,\n      error_message_sanitized = CASE WHEN attempt_count >= max_attempts THEN 'Número máximo de tentativas atingido.' ELSE 'Tarefa interrompida recuperada pelo timeout.' END,\n      updated_at = now()\n  WHERE pipeline_config_hash = '48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0'\n    AND status = 'RUNNING' AND locked_at < now() - interval '15 minutes'\n    AND EXISTS (SELECT 1 FROM rag.manual_processing_control c\n      WHERE c.ingestion_run_id=rag.processing_tasks.ingestion_run_id AND c.state='RUNNING')\n  RETURNING processing_task_id\n)\nSELECT count(*)::integer AS recovered_count FROM recovered;",
+        "options": {}
+      },
+      "id": "26172fa1-9603-4501-9d6a-7af47a3af5cc",
+      "name": "Recuperar tarefas interrompidas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        -1184,
+        128
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nWITH matches AS MATERIALIZED (\n  SELECT t.processing_task_id, t.ingestion_run_id, a.visual_asset_id,\n         a.page_extraction_id, a.image_storage_ref AS new_image_storage_ref, a.image_sha256 AS new_image_sha256, cached.visual_asset_id AS cached_visual_asset_id,\n         cached.analysis_json, cached.observation_text, cached.interpretation_text,\n         cached.limitations_text, src.content_text, src.content_sha256,\n         src.pdf_page_start, src.pdf_page_end, src.provenance\n  FROM rag.processing_tasks t\n  JOIN rag.openai_visual_assets a ON a.visual_asset_id::text = t.source_ref_id\n  JOIN LATERAL (\n    SELECT x.* FROM rag.openai_visual_assets x\n    WHERE x.cache_key = a.cache_key AND x.status = 'READY'\n      AND x.visual_asset_id <> a.visual_asset_id\n    ORDER BY x.updated_at LIMIT 1\n  ) cached ON true\n  JOIN rag.evidence_units src\n    ON src.source_ref_type = 'VISUAL_ASSET'\n   AND src.source_ref_id = cached.visual_asset_id::text\n   AND src.pipeline_config_hash = t.pipeline_config_hash\n  WHERE t.pipeline_config_hash = '48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0'\n    AND t.task_type = 'ANALYZE_VISUAL' AND t.status = 'PENDING'\n    AND EXISTS (SELECT 1 FROM rag.manual_processing_control c\n      WHERE c.ingestion_run_id=t.ingestion_run_id AND c.state='RUNNING')\n    AND EXISTS (SELECT 1 FROM rag.ingestion_runs r JOIN rag.pipeline_configurations cfg ON cfg.pipeline_config_hash=t.pipeline_config_hash WHERE r.ingestion_run_id=t.ingestion_run_id AND r.review_decision='APPROVED' AND r.run_status='PROCESSING' AND r.processor_completed_at IS NOT NULL AND cfg.status IN ('PILOT','ACTIVE'))\n  ORDER BY t.created_at LIMIT 20\n), updated_assets AS (\n  UPDATE rag.openai_visual_assets a SET\n    analysis_json=m.analysis_json, observation_text=m.observation_text,\n    interpretation_text=m.interpretation_text, limitations_text=m.limitations_text,\n    status='READY', updated_at=now()\n  FROM matches m WHERE a.visual_asset_id=m.visual_asset_id\n  RETURNING a.visual_asset_id\n), inserted_evidence AS (\n  INSERT INTO rag.evidence_units (\n    ingestion_run_id,pipeline_config_hash,source_type,content_origin,\n    source_ref_type,source_ref_id,sequence_index,content_text,content_sha256,\n    pdf_page_start,pdf_page_end,provenance\n  )\n  SELECT m.ingestion_run_id,'48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0','VISUAL','AI_GENERATED',\n         'VISUAL_ASSET',m.visual_asset_id::text,0,m.content_text,m.content_sha256,\n         p.pdf_page_number,p.pdf_page_number,\n         m.provenance || jsonb_build_object('visual_asset_id',m.visual_asset_id,'image_storage_ref',m.new_image_storage_ref,'image_sha256',m.new_image_sha256,'cache_reused_from',m.cached_visual_asset_id)\n  FROM matches m JOIN rag.page_extractions p ON p.page_extraction_id=m.page_extraction_id\n  ON CONFLICT (ingestion_run_id,pipeline_config_hash,source_ref_type,source_ref_id,sequence_index)\n  DO UPDATE SET content_text=EXCLUDED.content_text,content_sha256=EXCLUDED.content_sha256,provenance=EXCLUDED.provenance\n  RETURNING ingestion_run_id,evidence_unit_id\n), completed_tasks AS (\n  UPDATE rag.processing_tasks t SET status='READY',completed_at=now(),updated_at=now()\n  FROM matches m WHERE t.processing_task_id=m.processing_task_id\n  RETURNING t.processing_task_id\n), queued AS (\n  INSERT INTO rag.processing_tasks (\n    ingestion_run_id,pipeline_config_hash,task_type,source_ref_type,source_ref_id,status,max_attempts\n  ) SELECT ingestion_run_id,'48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0','EMBED_EVIDENCE','EVIDENCE_UNIT',evidence_unit_id::text,'PENDING',2\n    FROM inserted_evidence\n  ON CONFLICT (ingestion_run_id,pipeline_config_hash,task_type,source_ref_type,source_ref_id) DO NOTHING\n  RETURNING processing_task_id\n)\nSELECT (SELECT count(*) FROM completed_tasks)::integer AS reused_visuals,\n       (SELECT count(*) FROM queued)::integer AS queued_embeddings;",
+        "options": {}
+      },
+      "id": "c1a66323-6773-404e-9bf1-9925e49ddfc1",
+      "name": "Reutilizar cache visual",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        -896,
+        32
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nWITH picked AS (\n  SELECT processing_task_id FROM rag.processing_tasks\n  WHERE pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0' AND task_type='EMBED_EVIDENCE'\n    AND status='PENDING' AND available_at<=now() AND attempt_count<max_attempts\n    AND EXISTS (SELECT 1 FROM rag.manual_processing_control c\n    WHERE c.ingestion_run_id=rag.processing_tasks.ingestion_run_id AND c.state='RUNNING')\n    AND EXISTS (SELECT 1 FROM rag.ingestion_runs r JOIN rag.pipeline_configurations cfg ON cfg.pipeline_config_hash=rag.processing_tasks.pipeline_config_hash WHERE r.ingestion_run_id=rag.processing_tasks.ingestion_run_id AND r.review_decision='APPROVED' AND r.run_status='PROCESSING' AND r.processor_completed_at IS NOT NULL AND cfg.status IN ('PILOT','ACTIVE'))\n  ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 32\n), claimed AS (\n  UPDATE rag.processing_tasks t SET status='RUNNING',attempt_count=attempt_count+1,\n    locked_at=now(),updated_at=now(),error_code=NULL,error_message_sanitized=NULL\n  FROM picked p WHERE t.processing_task_id=p.processing_task_id\n  RETURNING t.*\n)\nSELECT c.processing_task_id,c.ingestion_run_id,e.evidence_unit_id,e.content_text,e.content_sha256\nFROM claimed c JOIN rag.evidence_units e ON e.evidence_unit_id::text=c.source_ref_id\nORDER BY c.created_at;",
+        "options": {}
+      },
+      "id": "2ca892ae-1396-45fa-a40c-1d7d3e551479",
+      "name": "Claim lote de embeddings",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        -656,
+        -144
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows=$input.all().map(x=>x.json); if(!rows.length)return[];\nreturn [{json:{rows,startedAt:Date.now(),requestBody:{model:'text-embedding-3-small',dimensions:1536,encoding_format:'float',input:rows.map(r=>r.content_text)}}}];"
+      },
+      "id": "0882247d-a588-429a-a360-6ed22327d802",
+      "name": "Preparar lote de embeddings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.requestBody) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "cb30017c-77c2-4229-aa73-c8572e2790e1",
+      "name": "OpenAI · Embeddings em lote",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -96,
+        -144
+      ],
+      "retryOnFail": false,
+      "maxTries": 1,
+      "credentials": {
+        "openAiApi": {
+          "id": "ZBPtxVdUZYMPswVf",
+          "name": "OpenAi account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response=$input.first().json; const request=$('Preparar lote de embeddings').first().json;\nif(!Array.isArray(response.data)||response.data.length!==request.rows.length)throw new Error('Quantidade de embeddings diferente da quantidade de evidências.');\nif(response.model!=='text-embedding-3-small')throw new Error('Modelo de embedding diferente da configuração ativa.');\nconst byIndex=new Map(response.data.map(x=>[x.index,x.embedding]));\nreturn request.rows.map((row,index)=>{const vector=byIndex.get(index);if(!Array.isArray(vector)||vector.length!==1536||vector.some(v=>typeof v!=='number'||!Number.isFinite(v)))throw new Error('Embedding inválido no índice '+index);return{json:{...row,itemIndex:index,vectorJson:JSON.stringify(vector),model:response.model,usage:response.usage??{},requestId:response.id??null,latencyMs:Date.now()-request.startedAt}};});"
+      },
+      "id": "03c709b0-ece4-4690-abe5-57ccc2a4d55a",
+      "name": "Validar e mapear lote",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -320
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nWITH embedded AS (\n  INSERT INTO rag.openai_embeddings (\n    evidence_unit_id,embedding,embedding_provider,embedding_model,\n    embedding_dimension,embedding_config_hash,input_sha256,status,updated_at\n  ) VALUES ($1::uuid,$2::vector,'OPENAI',$3,1536,'28ddc35759cef0dc471188642519db2f16c03e90620e8654783c87d11eb6a7b1',$4,'READY',now())\n  ON CONFLICT (evidence_unit_id,embedding_config_hash) DO UPDATE SET\n    embedding=EXCLUDED.embedding,embedding_model=EXCLUDED.embedding_model,\n    input_sha256=EXCLUDED.input_sha256,status='READY',error_message_sanitized=NULL,updated_at=now()\n  RETURNING embedding_id\n), task_done AS (\n  UPDATE rag.processing_tasks SET status='READY',completed_at=now(),locked_at=NULL,updated_at=now()\n  WHERE processing_task_id=$5::uuid RETURNING processing_task_id\n), usage_logged AS (\n  INSERT INTO rag.ai_usage_events (\n    ingestion_run_id,processing_task_id,request_id,operation,model,\n    input_tokens,total_tokens,latency_ms,price_input_per_million_usd,\n    estimated_cost_usd,price_accessed_on,raw_usage\n  )\n  SELECT $6::uuid,$5::uuid,$7,'EMBEDDING',$3,$8,$9,$10,0.02,\n         COALESCE($8,0)*0.02/1000000.0,DATE '2026-09-30',$11::jsonb\n  WHERE $12::integer=0\n  RETURNING usage_event_id\n)\nSELECT (SELECT embedding_id FROM embedded) AS embedding_id,\n       (SELECT processing_task_id FROM task_done) AS processing_task_id;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.evidence_unit_id,$json.vectorJson,$json.model,$json.content_sha256,\n  $json.processing_task_id,$json.ingestion_run_id,$json.requestId,\n  $json.usage.prompt_tokens??null,$json.usage.total_tokens??null,$json.latencyMs,\n  JSON.stringify($json.usage),$json.itemIndex\n] }}"
+        }
+      },
+      "id": "dfcce922-4cd9-4414-84c7-4c3ef0762a5f",
+      "name": "Persistir embeddings e uso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        544,
+        -368
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const request=$('Preparar lote de embeddings').first().json;\nreturn request.rows.map(row=>({json:{processing_task_id:row.processing_task_id,error_code:'OPENAI_EMBEDDING_FAILED',error_message:'Falha na API OpenAI após as tentativas configuradas.'}}));"
+      },
+      "id": "de100da1-e176-4768-bcbe-a374198b3027",
+      "name": "Preparar retomada de embeddings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nUPDATE rag.processing_tasks\nSET status=CASE WHEN attempt_count>=max_attempts THEN 'FAILED' ELSE 'PENDING' END,\n    available_at=CASE WHEN attempt_count>=max_attempts THEN available_at ELSE now()+make_interval(secs=>LEAST(300,5*power(2,attempt_count)::integer)) END,\n    locked_at=NULL,\n    error_code=$2,\n    error_message_sanitized=$3,\n    updated_at=now()\nWHERE processing_task_id=$1::uuid AND status='RUNNING'\nRETURNING processing_task_id,status,attempt_count,max_attempts,available_at;",
+        "options": {
+          "queryReplacement": "={{ [$json.processing_task_id,$json.error_code,$json.error_message] }}"
+        }
+      },
+      "id": "8ad80dc5-6bbf-47c5-8c74-42d080487861",
+      "name": "Reagendar embeddings com falha",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        640,
+        -128
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nWITH picked AS (\n  SELECT t.processing_task_id FROM rag.processing_tasks t\n  JOIN rag.openai_visual_assets a ON a.visual_asset_id::text=t.source_ref_id\n  JOIN rag.pipeline_configurations cfg ON cfg.pipeline_config_hash=t.pipeline_config_hash\n  WHERE t.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0' AND t.task_type='ANALYZE_VISUAL'\n    AND t.status='PENDING' AND t.available_at<=now() AND t.attempt_count<t.max_attempts\n    AND a.status='PENDING'\n    AND EXISTS (SELECT 1 FROM rag.ingestion_runs r WHERE r.ingestion_run_id=t.ingestion_run_id AND r.review_decision='APPROVED' AND r.run_status='PROCESSING' AND r.processor_completed_at IS NOT NULL)\n    AND cfg.status IN ('PILOT','ACTIVE')\n    AND EXISTS (SELECT 1 FROM rag.manual_processing_control c\n    WHERE c.ingestion_run_id=t.ingestion_run_id AND c.state='RUNNING')\n  ORDER BY t.created_at FOR UPDATE SKIP LOCKED LIMIT 1\n), claimed AS (\n  UPDATE rag.processing_tasks t SET status='RUNNING',attempt_count=attempt_count+1,\n    locked_at=now(),updated_at=now(),error_code=NULL,error_message_sanitized=NULL\n  FROM picked p WHERE t.processing_task_id=p.processing_task_id RETURNING t.*\n)\nSELECT c.processing_task_id,c.ingestion_run_id,a.visual_asset_id,a.asset_type,\n       a.image_storage_ref,a.image_sha256,a.caption_context,p.pdf_page_number,\n       v.title,r.resulting_document_version_id,r.document_file_id\nFROM claimed c JOIN rag.openai_visual_assets a ON a.visual_asset_id::text=c.source_ref_id\nJOIN rag.page_extractions p ON p.page_extraction_id=a.page_extraction_id\nJOIN rag.ingestion_runs r ON r.ingestion_run_id=c.ingestion_run_id\nJOIN rag.document_versions v ON v.document_version_id=r.resulting_document_version_id;",
+        "options": {}
+      },
+      "id": "8ac2b81d-787a-4618-9575-01cb1e54c3af",
+      "name": "Claim análise visual",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        -624,
+        272
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.image_storage_ref }}",
+        "options": {}
+      },
+      "id": "64d8ec7f-2683-43bd-9ce3-f5ab8475b747",
+      "name": "Ler recorte visual",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -336,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const image=await this.helpers.getBinaryDataBuffer(0,'data'); const task=$('Claim análise visual').first().json;\nconst context='Documento: '+task.title+'; página física do PDF: '+task.pdf_page_number+'; contexto próximo: '+String(task.caption_context??'').slice(0,700);\nconst requestBody={model:'gpt-4o-mini-2024-07-18',input:[{role:'user',content:[{type:'input_text',text:\"Analise apenas o conteúdo visível desta figura educacional. Separe observação de interpretação. Preserve legenda, eixos, unidades, rótulos e valores legíveis. Use null para qualquer valor ilegível; nunca estime ou invente números, nomes, espécies ou conclusões. A interpretação deve ser curta e explicitamente marcada como interpretação. Liste limitações de leitura. A página física do PDF e o contexto serão fornecidos; eles não substituem o que está visível.\"+'\\n'+context},{type:'input_image',image_url:'data:image/jpeg;base64,'+image.toString('base64'),detail:'low'}]}],text:{format:{type:'json_schema',name:'visual_evidence',strict:true,schema:{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"type\",\"caption\",\"visible_elements\",\"axes\",\"labels\",\"readable_values\",\"observed_relations\",\"interpretation\",\"limitations\"],\"properties\":{\"type\":{\"type\":\"string\",\"enum\":[\"MAP\",\"CHART\",\"TABLE\",\"DIAGRAM\",\"PHOTO\",\"ILLUSTRATION\",\"OTHER\"]},\"caption\":{\"type\":[\"string\",\"null\"]},\"visible_elements\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"axes\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"label\",\"unit\"],\"properties\":{\"label\":{\"type\":[\"string\",\"null\"]},\"unit\":{\"type\":[\"string\",\"null\"]}}}},\"labels\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"readable_values\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"label\",\"value\",\"unit\"],\"properties\":{\"label\":{\"type\":[\"string\",\"null\"]},\"value\":{\"type\":[\"string\",\"null\"]},\"unit\":{\"type\":[\"string\",\"null\"]}}}},\"observed_relations\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"interpretation\":{\"type\":[\"string\",\"null\"]},\"limitations\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}}},max_output_tokens:1200,temperature:0.1};\nreturn[{json:{task,startedAt:Date.now(),requestBody}}];"
+      },
+      "id": "6159a8de-75e2-4c84-9fef-61d667f8febe",
+      "name": "Preparar análise visual",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.requestBody) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "8f9ac548-7086-4a24-8263-7672d1801b81",
+      "name": "OpenAI · Analisar visual",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        272
+      ],
+      "retryOnFail": false,
+      "maxTries": 1,
+      "credentials": {
+        "openAiApi": {
+          "id": "ZBPtxVdUZYMPswVf",
+          "name": "OpenAi account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response=$input.first().json; const request=$('Preparar análise visual').first().json;\nconst text=response.output?.flatMap(x=>x.content??[]).find(x=>x.type==='output_text')?.text; if(typeof text!=='string')throw new Error('Resposta visual sem output_text.');\nlet analysis;try{analysis=JSON.parse(text);}catch{throw new Error('Resposta visual não é JSON válido.');}\nconst obs=['Tipo: '+analysis.type,analysis.caption?'Legenda: '+analysis.caption:null,analysis.visible_elements?.length?'Elementos: '+analysis.visible_elements.join('; '):null,analysis.labels?.length?'Rótulos: '+analysis.labels.join('; '):null,analysis.readable_values?.length?'Valores legíveis: '+analysis.readable_values.map(v=>[v.label,v.value,v.unit].filter(Boolean).join(' ')).join('; '):null,analysis.observed_relations?.length?'Relações observadas: '+analysis.observed_relations.join('; '):null].filter(Boolean).join('\\n');\nconst interpretation=analysis.interpretation?String(analysis.interpretation):''; const limitations=Array.isArray(analysis.limitations)?analysis.limitations.join('; '):'';\nconst evidenceText=['OBSERVAÇÃO VISUAL (gerada por IA):',obs,interpretation?'INTERPRETAÇÃO (gerada por IA):\\n'+interpretation:null,limitations?'LIMITAÇÕES:\\n'+limitations:null].filter(Boolean).join('\\n\\n');\nreturn[{json:{...request.task,analysis,observationText:obs,interpretationText:interpretation||null,limitationsText:limitations||null,evidenceText,model:response.model,usage:response.usage??{},requestId:response.id??null,latencyMs:Date.now()-request.startedAt}}];"
+      },
+      "id": "92ca4ba8-3a7b-4617-899a-c0ae49166c6b",
+      "name": "Validar análise visual",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        272
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "value": "={{ $json.evidenceText }}",
+        "dataPropertyName": "content_sha256"
+      },
+      "id": "e52e3add-a302-4425-b7ef-6b15a931a0b7",
+      "name": "Hash da evidência visual",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        784,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nWITH asset_done AS (\n  UPDATE rag.openai_visual_assets SET analysis_json=$1::jsonb,\n    observation_text=$2,interpretation_text=$3,limitations_text=$4,\n    status='READY',error_message_sanitized=NULL,updated_at=now()\n  WHERE visual_asset_id=$5::uuid RETURNING visual_asset_id,page_extraction_id\n), evidence AS (\n  INSERT INTO rag.evidence_units (\n    ingestion_run_id,pipeline_config_hash,source_type,content_origin,\n    source_ref_type,source_ref_id,sequence_index,content_text,content_sha256,\n    pdf_page_start,pdf_page_end,provenance\n  ) SELECT $6::uuid,'48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0','VISUAL','AI_GENERATED','VISUAL_ASSET',$5,0,\n      $7,$8,p.pdf_page_number,p.pdf_page_number,\n      jsonb_build_object('document_file_id',$9,'document_version_id',$10,'pdf_page',p.pdf_page_number,'printed_page',NULL,'visual_asset_id',$5,'image_storage_ref',$11,'image_sha256',$12,'original_or_generated','AI_GENERATED_DESCRIPTION')\n    FROM asset_done a JOIN rag.page_extractions p ON p.page_extraction_id=a.page_extraction_id\n  ON CONFLICT (ingestion_run_id,pipeline_config_hash,source_ref_type,source_ref_id,sequence_index)\n  DO UPDATE SET content_text=EXCLUDED.content_text,content_sha256=EXCLUDED.content_sha256,provenance=EXCLUDED.provenance\n  RETURNING evidence_unit_id\n), queued AS (\n  INSERT INTO rag.processing_tasks (ingestion_run_id,pipeline_config_hash,task_type,source_ref_type,source_ref_id,status,max_attempts)\n  SELECT $6::uuid,'48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0','EMBED_EVIDENCE','EVIDENCE_UNIT',evidence_unit_id::text,'PENDING',2 FROM evidence\n  ON CONFLICT (ingestion_run_id,pipeline_config_hash,task_type,source_ref_type,source_ref_id) DO NOTHING\n  RETURNING processing_task_id\n), task_done AS (\n  UPDATE rag.processing_tasks SET status='READY',completed_at=now(),locked_at=NULL,updated_at=now()\n  WHERE processing_task_id=$13::uuid RETURNING processing_task_id\n), usage_logged AS (\n  INSERT INTO rag.ai_usage_events (\n    ingestion_run_id,processing_task_id,request_id,operation,model,\n    input_tokens,cached_input_tokens,output_tokens,total_tokens,image_count,\n    latency_ms,price_input_per_million_usd,price_output_per_million_usd,\n    estimated_cost_usd,price_accessed_on,raw_usage\n  ) VALUES ($6::uuid,$13::uuid,$14,'VISION',$15,$16,$17,$18,$19,1,$20,0.15,0.60,\n    (COALESCE($16,0)*0.15+COALESCE($18,0)*0.60)/1000000.0,DATE '2026-09-30',$21::jsonb)\n  RETURNING usage_event_id\n)\nSELECT (SELECT visual_asset_id FROM asset_done) AS visual_asset_id,\n       (SELECT evidence_unit_id FROM evidence) AS evidence_unit_id;",
+        "options": {
+          "queryReplacement": "={{ [\n  JSON.stringify($json.analysis),$json.observationText,$json.interpretationText,$json.limitationsText,\n  $json.visual_asset_id,$json.ingestion_run_id,$json.evidenceText,$json.content_sha256,\n  $json.document_file_id,$json.resulting_document_version_id,$json.image_storage_ref,$json.image_sha256,\n  $json.processing_task_id,$json.requestId,$json.model,$json.usage.input_tokens??null,\n  $json.usage.input_tokens_details?.cached_tokens??null,$json.usage.output_tokens??null,\n  $json.usage.total_tokens??null,$json.latencyMs,JSON.stringify($json.usage)\n] }}"
+        }
+      },
+      "id": "175eb51a-9131-46e5-8ca2-ac2e3186afe0",
+      "name": "Persistir análise visual",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        1072,
+        272
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const task=$('Preparar análise visual').first().json.task;\nreturn[{json:{processing_task_id:task.processing_task_id,visual_asset_id:task.visual_asset_id,error_code:'OPENAI_VISION_FAILED',error_message:'Falha na API OpenAI após as tentativas configuradas.'}}];"
+      },
+      "id": "eb28c8d6-44c6-42ce-9a8f-db99556f2cc1",
+      "name": "Preparar retomada visual",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nWITH task_update AS (\n  UPDATE rag.processing_tasks\n  SET status=CASE WHEN attempt_count>=max_attempts THEN 'FAILED' ELSE 'PENDING' END,\n      available_at=CASE WHEN attempt_count>=max_attempts THEN available_at ELSE now()+make_interval(secs=>LEAST(300,5*power(2,attempt_count)::integer)) END,\n      locked_at=NULL,\n      error_code=$3,\n      error_message_sanitized=$4,\n      updated_at=now()\n  WHERE processing_task_id=$1::uuid AND status='RUNNING'\n  RETURNING status\n), asset_update AS (\n  UPDATE rag.openai_visual_assets\n  SET status=CASE WHEN (SELECT status FROM task_update)='FAILED' THEN 'FAILED' ELSE 'PENDING' END,\n      error_message_sanitized=$4,\n      updated_at=now()\n  WHERE visual_asset_id=$2::uuid AND EXISTS (SELECT 1 FROM task_update)\n  RETURNING visual_asset_id,status\n)\nSELECT visual_asset_id,status FROM asset_update;",
+        "options": {
+          "queryReplacement": "={{ [$json.processing_task_id,$json.visual_asset_id,$json.error_code,$json.error_message] }}"
+        }
+      },
+      "id": "b59bd8d9-9f8c-4616-862b-fb6b333829ac",
+      "name": "Reagendar análise visual com falha",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        960,
+        496
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nWITH terminal_visuals AS (\n  UPDATE rag.openai_visual_assets a\n  SET status='FAILED',\n      error_message_sanitized='Análise não concluída após duas tentativas.',\n      updated_at=now()\n  FROM rag.processing_tasks t\n  WHERE t.ingestion_run_id=a.ingestion_run_id\n    AND t.task_type='ANALYZE_VISUAL'\n    AND t.source_ref_id=a.visual_asset_id::text\n    AND t.status='FAILED' AND a.status NOT IN ('READY','FAILED')\n    AND t.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0'\n    AND EXISTS (SELECT 1 FROM rag.manual_processing_control c\n                WHERE c.ingestion_run_id=t.ingestion_run_id AND c.state='RUNNING')\n  RETURNING a.visual_asset_id\n), candidates AS MATERIALIZED (\n  SELECT r.ingestion_run_id,r.resulting_document_version_id,v.document_family_id,f.page_count,\n    (SELECT count(*) FROM rag.page_extractions p\n      WHERE p.ingestion_run_id=r.ingestion_run_id\n        AND p.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0' AND p.status='READY') AS ready_pages,\n    (SELECT count(*) FROM rag.processing_tasks t\n      WHERE t.ingestion_run_id=r.ingestion_run_id\n        AND t.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0'\n        AND t.status IN ('PENDING','RUNNING')) AS unfinished,\n    (SELECT count(*) FROM rag.processing_tasks t\n      WHERE t.ingestion_run_id=r.ingestion_run_id\n        AND t.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0' AND t.status='FAILED') AS failed_count,\n    (SELECT count(*) FROM rag.evidence_units e\n      WHERE e.ingestion_run_id=r.ingestion_run_id\n        AND e.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0') AS evidence_count,\n    (SELECT count(*) FROM rag.openai_embeddings o\n      JOIN rag.evidence_units e ON e.evidence_unit_id=o.evidence_unit_id\n      WHERE e.ingestion_run_id=r.ingestion_run_id\n        AND e.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0'\n        AND o.embedding_config_hash='28ddc35759cef0dc471188642519db2f16c03e90620e8654783c87d11eb6a7b1'\n        AND o.embedding_model='text-embedding-3-small'\n        AND o.input_sha256=e.content_sha256 AND o.status='READY') AS embedding_count,\n    (SELECT count(*) FROM rag.evidence_units e\n      WHERE e.ingestion_run_id=r.ingestion_run_id\n        AND e.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0'\n        AND NOT EXISTS (\n          SELECT 1 FROM rag.openai_embeddings o\n          WHERE o.evidence_unit_id=e.evidence_unit_id\n            AND o.embedding_config_hash='28ddc35759cef0dc471188642519db2f16c03e90620e8654783c87d11eb6a7b1'\n            AND o.embedding_model='text-embedding-3-small'\n            AND o.input_sha256=e.content_sha256 AND o.status='READY'\n        )\n        AND NOT EXISTS (\n          SELECT 1 FROM rag.processing_tasks t\n          WHERE t.ingestion_run_id=r.ingestion_run_id\n            AND t.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0'\n            AND t.task_type='EMBED_EVIDENCE'\n            AND t.source_ref_id=e.evidence_unit_id::text AND t.status='FAILED'\n        )) AS unaccounted_evidence\n  FROM rag.ingestion_runs r\n  JOIN rag.pipeline_configurations cfg ON cfg.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0'\n    AND cfg.status IN ('PILOT','ACTIVE')\n  JOIN rag.document_versions v ON v.document_version_id=r.resulting_document_version_id\n    AND v.status IN ('PROCESSING','CURRENT')\n  JOIN rag.document_files f ON f.document_file_id=r.document_file_id\n  WHERE r.pipeline_version='openai-rag-v1' AND r.review_decision='APPROVED'\n    AND r.run_status='PROCESSING' AND r.processor_completed_at IS NOT NULL\n    AND EXISTS (SELECT 1 FROM rag.manual_processing_control c\n                WHERE c.ingestion_run_id=r.ingestion_run_id AND c.state='RUNNING')\n    AND NOT EXISTS (\n      SELECT 1 FROM rag.openai_visual_assets a\n      WHERE a.ingestion_run_id=r.ingestion_run_id\n        AND a.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0'\n        AND a.status NOT IN ('READY','SKIPPED')\n        AND NOT EXISTS (\n          SELECT 1 FROM rag.processing_tasks t\n          WHERE t.ingestion_run_id=r.ingestion_run_id\n            AND t.pipeline_config_hash='48cbd4fc4e7dac2bfd7c5fbe1e1d3e8901b50bcc10dc134147ace4fc4b2850a0'\n            AND t.task_type='ANALYZE_VISUAL'\n            AND t.source_ref_id=a.visual_asset_id::text AND t.status='FAILED'\n        )\n    )\n), eligible AS (\n  SELECT * FROM candidates\n  WHERE page_count>0 AND ready_pages=page_count AND unfinished=0\n    AND evidence_count>0 AND unaccounted_evidence=0\n), superseded AS (\n  UPDATE rag.document_versions old\n  SET status='SUPERSEDED',superseded_at=now(),\n      superseded_by_version_id=e.resulting_document_version_id,updated_at=now()\n  FROM eligible e\n  WHERE old.document_family_id=e.document_family_id\n    AND old.document_version_id<>e.resulting_document_version_id\n    AND old.status='CURRENT'\n  RETURNING old.document_version_id\n), promoted AS (\n  UPDATE rag.document_versions v\n  SET status='CURRENT',processing_completed_at=now(),\n      current_since=COALESCE(v.current_since,now()),updated_at=now()\n  FROM eligible e\n  WHERE v.document_version_id=e.resulting_document_version_id\n    AND v.status IN ('PROCESSING','CURRENT')\n  RETURNING v.document_version_id\n), completed AS (\n  UPDATE rag.ingestion_runs r\n  SET run_status='COMPLETED',completed_at=now(),\n      created_chunk_count=e.evidence_count::integer,\n      created_embedding_count=e.embedding_count::integer,\n      error_code=CASE WHEN e.failed_count>0 THEN 'COMPLETED_WITH_GAPS' ELSE NULL END,\n      error_message_sanitized=CASE WHEN e.failed_count>0\n        THEN 'Algumas páginas ou evidências não foram indexadas; consulte as pendências.'\n        ELSE NULL END\n  FROM eligible e\n  WHERE r.ingestion_run_id=e.ingestion_run_id\n  RETURNING r.ingestion_run_id\n)\nSELECT count(*)::integer AS completed_count FROM completed;",
+        "options": {}
+      },
+      "id": "1c139469-3067-444e-a952-596326911a69",
+      "name": "Tentar concluir execuções",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        1328,
+        48
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TPfP276plRUxW4TB",
+          "name": "Postgres account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Executar piloto manual": {
+      "main": [
+        [
+          {
+            "node": "Selecionar amostra piloto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Selecionar amostra piloto": {
+      "main": [
+        [
+          {
+            "node": "Preparar embedding piloto",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preparar visão piloto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar embedding piloto": {
+      "main": [
+        [
+          {
+            "node": "OpenAI · Embedding piloto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI · Embedding piloto": {
+      "main": [
+        [
+          {
+            "node": "Validar embedding piloto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar embedding piloto": {
+      "main": [
+        [
+          {
+            "node": "Registrar embedding piloto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar visão piloto": {
+      "main": [
+        [
+          {
+            "node": "OpenAI · Visão piloto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI · Visão piloto": {
+      "main": [
+        [
+          {
+            "node": "Validar visão piloto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar visão piloto": {
+      "main": [
+        [
+          {
+            "node": "Registrar visão piloto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recuperar tarefas interrompidas": {
+      "main": [
+        [
+          {
+            "node": "Reutilizar cache visual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reutilizar cache visual": {
+      "main": [
+        [
+          {
+            "node": "Claim lote de embeddings",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Claim análise visual",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tentar concluir execuções",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim lote de embeddings": {
+      "main": [
+        [
+          {
+            "node": "Preparar lote de embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar lote de embeddings": {
+      "main": [
+        [
+          {
+            "node": "OpenAI · Embeddings em lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI · Embeddings em lote": {
+      "main": [
+        [
+          {
+            "node": "Validar e mapear lote",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar retomada de embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar retomada de embeddings": {
+      "main": [
+        [
+          {
+            "node": "Reagendar embeddings com falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar e mapear lote": {
+      "main": [
+        [
+          {
+            "node": "Persistir embeddings e uso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar retomada de embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persistir embeddings e uso": {
+      "main": [
+        [
+          {
+            "node": "Tentar concluir execuções",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim análise visual": {
+      "main": [
+        [
+          {
+            "node": "Ler recorte visual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler recorte visual": {
+      "main": [
+        [
+          {
+            "node": "Preparar análise visual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar análise visual": {
+      "main": [
+        [
+          {
+            "node": "OpenAI · Analisar visual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI · Analisar visual": {
+      "main": [
+        [
+          {
+            "node": "Validar análise visual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar retomada visual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar retomada visual": {
+      "main": [
+        [
+          {
+            "node": "Reagendar análise visual com falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar análise visual": {
+      "main": [
+        [
+          {
+            "node": "Hash da evidência visual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar retomada visual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash da evidência visual": {
+      "main": [
+        [
+          {
+            "node": "Persistir análise visual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persistir análise visual": {
+      "main": [
+        [
+          {
+            "node": "Tentar concluir execuções",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamada manual do painel": {
+      "main": [
+        [
+          {
+            "node": "Recuperar tarefas interrompidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "versionId": "f6d7b13d-072e-4d9b-8611-a56ebd199ff3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "179d206c280b91424dfcf693b1eb59eeefbad80851f047f1762fad0849efc38b"
+  },
+  "nodeGroups": [],
+  "id": "rag02OpenAIv1",
+  "tags": []
+}

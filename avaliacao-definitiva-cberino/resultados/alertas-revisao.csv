@@ -1,0 +1,10 @@
+attempt_id,alerta_preliminar,observacao
+R1-Q04,GOLD_NAO_ENCONTRADO,Gold da tabela não apareceu em R6; revisar recuperação e resposta.
+R1-Q21,ROTA_CATALOGO_INDEVIDA,Pergunta acadêmica recebeu lista do catálogo.
+R1-Q33,ROTA_CATALOGO_INDEVIDA,Pergunta acadêmica recebeu lista do catálogo.
+R1-Q35,FONTE_DE_OUTRO_BIOMA_CANDIDATA,Mata Atlântica; resposta e citação sobre Cerrado. Revisar divergência da Tabela 3.
+R1-Q52,FONTE_DE_OUTRO_BIOMA_CANDIDATA,Pantanal; citações sobre Caatinga e Mata Atlântica.
+R1-Q56,FONTE_DE_OUTRO_BIOMA_CANDIDATA,Pantanal; citação sobre Cerrado.
+R1-Q34,FONTE_DE_OUTRO_BIOMA_CANDIDATA,Mata Atlântica; citação sobre Cerrado.
+R1-Q07,FONTE_DE_OUTRO_BIOMA_CANDIDATA,Amazônia; citação sobre Mata Atlântica.
+R1-Q23,LIMITE_DE_TAXA_PRE_RAG,HTTP 429 CHAT_RATE_LIMIT; sem execução n8n esperada.

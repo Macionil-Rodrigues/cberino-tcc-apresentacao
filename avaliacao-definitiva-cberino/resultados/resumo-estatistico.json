@@ -1,0 +1,2286 @@
+{
+  "all_attempts": {
+    "attempts": 51,
+    "questions": 51,
+    "latency_mean_ms": 4877.294117647059,
+    "latency_median_ms": 4125.0,
+    "latency_p95_ms": 10763.0,
+    "latency_observed_n": 51,
+    "cost_mean_usd": 0.0005317572916666666,
+    "cost_observed_n": 48,
+    "factual_2_rate": "NA",
+    "factual_1_rate": "NA",
+    "factual_0_rate": "NA",
+    "adequate_abstention_rate": "NA",
+    "routing_failure_rate": 0.0392156862745098,
+    "error_rate": 0.0196078431372549,
+    "latency_mean_cluster_ci95": [
+      4124.117647058823,
+      5736.098039215686
+    ],
+    "cost_mean_cluster_ci95": [
+      0.0005028775,
+      0.000559484375
+    ],
+    "routing_failure_cluster_ci95": [
+      0.0,
+      0.09803921568627451
+    ],
+    "factual_2_cluster_ci95": [
+      "NA",
+      "NA"
+    ]
+  },
+  "rag_evaluable": {
+    "attempts": 48,
+    "questions": 48,
+    "latency_mean_ms": 5166.458333333333,
+    "latency_median_ms": 4388.5,
+    "latency_p95_ms": 10763.0,
+    "latency_observed_n": 48,
+    "cost_mean_usd": 0.0005317572916666666,
+    "cost_observed_n": 48,
+    "factual_2_rate": "NA",
+    "factual_1_rate": "NA",
+    "factual_0_rate": "NA",
+    "adequate_abstention_rate": "NA",
+    "routing_failure_rate": 0.0,
+    "error_rate": 0.0,
+    "latency_mean_cluster_ci95": [
+      4427.020833333333,
+      5974.583333333333
+    ],
+    "cost_mean_cluster_ci95": [
+      0.0005028775,
+      0.000559484375
+    ],
+    "routing_failure_cluster_ci95": [
+      0.0,
+      0.0
+    ],
+    "factual_2_cluster_ci95": [
+      "NA",
+      "NA"
+    ]
+  },
+  "by_question": {
+    "Q01": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 3778.0,
+      "latency_median_ms": 3778.0,
+      "latency_p95_ms": 3778.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00050218,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q03": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2953.0,
+      "latency_median_ms": 2953.0,
+      "latency_p95_ms": 2953.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00049,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q04": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 5460.0,
+      "latency_median_ms": 5460.0,
+      "latency_p95_ms": 5460.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.0005106,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q05": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2347.0,
+      "latency_median_ms": 2347.0,
+      "latency_p95_ms": 2347.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00044544,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q06": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 4125.0,
+      "latency_median_ms": 4125.0,
+      "latency_p95_ms": 4125.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00045626,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q07": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 5185.0,
+      "latency_median_ms": 5185.0,
+      "latency_p95_ms": 5185.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00034243,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q08": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 5916.0,
+      "latency_median_ms": 5916.0,
+      "latency_p95_ms": 5916.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00062889,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q09": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 5855.0,
+      "latency_median_ms": 5855.0,
+      "latency_p95_ms": 5855.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00063104,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q10": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 3049.0,
+      "latency_median_ms": 3049.0,
+      "latency_p95_ms": 3049.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00054909,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q12": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 4772.0,
+      "latency_median_ms": 4772.0,
+      "latency_p95_ms": 4772.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00060779,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q13": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 6978.0,
+      "latency_median_ms": 6978.0,
+      "latency_p95_ms": 6978.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00068587,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q14": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2997.0,
+      "latency_median_ms": 2997.0,
+      "latency_p95_ms": 2997.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.0004416,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q15": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2918.0,
+      "latency_median_ms": 2918.0,
+      "latency_p95_ms": 2918.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00050908,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q16": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2879.0,
+      "latency_median_ms": 2879.0,
+      "latency_p95_ms": 2879.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00049409,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q17": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 4452.0,
+      "latency_median_ms": 4452.0,
+      "latency_p95_ms": 4452.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00050489,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q18": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 7406.0,
+      "latency_median_ms": 7406.0,
+      "latency_p95_ms": 7406.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00067353,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q19": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 5776.0,
+      "latency_median_ms": 5776.0,
+      "latency_p95_ms": 5776.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00062938,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q21": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 479.0,
+      "latency_median_ms": 479.0,
+      "latency_p95_ms": 479.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": "NA",
+      "cost_observed_n": 0,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 1.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q22": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 5161.0,
+      "latency_median_ms": 5161.0,
+      "latency_p95_ms": 5161.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00063361,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q23": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 6.0,
+      "latency_median_ms": 6.0,
+      "latency_p95_ms": 6.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": "NA",
+      "cost_observed_n": 0,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 1.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q24": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 3314.0,
+      "latency_median_ms": 3314.0,
+      "latency_p95_ms": 3314.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00051677,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q25": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 4785.0,
+      "latency_median_ms": 4785.0,
+      "latency_p95_ms": 4785.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00060474,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q26": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 4014.0,
+      "latency_median_ms": 4014.0,
+      "latency_p95_ms": 4014.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00046464,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q27": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2425.0,
+      "latency_median_ms": 2425.0,
+      "latency_p95_ms": 2425.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00036014,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q28": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 10763.0,
+      "latency_median_ms": 10763.0,
+      "latency_p95_ms": 10763.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00073785,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q29": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 5671.0,
+      "latency_median_ms": 5671.0,
+      "latency_p95_ms": 5671.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00073093,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q30": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 9173.0,
+      "latency_median_ms": 9173.0,
+      "latency_p95_ms": 9173.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00045262,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q32": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 9478.0,
+      "latency_median_ms": 9478.0,
+      "latency_p95_ms": 9478.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00070324,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q33": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 267.0,
+      "latency_median_ms": 267.0,
+      "latency_p95_ms": 267.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": "NA",
+      "cost_observed_n": 0,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 1.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q34": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2577.0,
+      "latency_median_ms": 2577.0,
+      "latency_p95_ms": 2577.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00046247,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q35": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 5089.0,
+      "latency_median_ms": 5089.0,
+      "latency_p95_ms": 5089.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00048793,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q36": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 3280.0,
+      "latency_median_ms": 3280.0,
+      "latency_p95_ms": 3280.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.0002831,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q37": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 4053.0,
+      "latency_median_ms": 4053.0,
+      "latency_p95_ms": 4053.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00041028,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q38": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 7105.0,
+      "latency_median_ms": 7105.0,
+      "latency_p95_ms": 7105.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00067229,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q40": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 3201.0,
+      "latency_median_ms": 3201.0,
+      "latency_p95_ms": 3201.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00059156,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q41": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 3658.0,
+      "latency_median_ms": 3658.0,
+      "latency_p95_ms": 3658.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00045946,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q42": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 3044.0,
+      "latency_median_ms": 3044.0,
+      "latency_p95_ms": 3044.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00055287,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q44": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2950.0,
+      "latency_median_ms": 2950.0,
+      "latency_p95_ms": 2950.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00043029,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q47": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2811.0,
+      "latency_median_ms": 2811.0,
+      "latency_p95_ms": 2811.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00046847,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q48": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 4957.0,
+      "latency_median_ms": 4957.0,
+      "latency_p95_ms": 4957.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00056701,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q49": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 7919.0,
+      "latency_median_ms": 7919.0,
+      "latency_p95_ms": 7919.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00058741,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q51": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 6185.0,
+      "latency_median_ms": 6185.0,
+      "latency_p95_ms": 6185.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00067859,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q52": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 14708.0,
+      "latency_median_ms": 14708.0,
+      "latency_p95_ms": 14708.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00053562,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q53": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 3138.0,
+      "latency_median_ms": 3138.0,
+      "latency_p95_ms": 3138.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.0004823,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q54": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 4325.0,
+      "latency_median_ms": 4325.0,
+      "latency_p95_ms": 4325.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00044705,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q55": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2254.0,
+      "latency_median_ms": 2254.0,
+      "latency_p95_ms": 2254.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00043866,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q56": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 12823.0,
+      "latency_median_ms": 12823.0,
+      "latency_p95_ms": 12823.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00058778,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q57": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 2586.0,
+      "latency_median_ms": 2586.0,
+      "latency_p95_ms": 2586.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00038988,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q58": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 7052.0,
+      "latency_median_ms": 7052.0,
+      "latency_p95_ms": 7052.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00063378,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q59": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 9309.0,
+      "latency_median_ms": 9309.0,
+      "latency_p95_ms": 9309.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.00063545,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Q60": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 3336.0,
+      "latency_median_ms": 3336.0,
+      "latency_p95_ms": 3336.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": 0.0004154,
+      "cost_observed_n": 1,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    }
+  },
+  "by_document": {
+    "Amazônia": {
+      "attempts": 9,
+      "questions": 9,
+      "latency_mean_ms": 4296.444444444444,
+      "latency_median_ms": 4125.0,
+      "latency_p95_ms": 5916.0,
+      "latency_observed_n": 9,
+      "cost_mean_usd": 0.0005062144444444444,
+      "cost_observed_n": 9,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        3449.0,
+        5139.777777777777
+      ],
+      "cost_mean_cluster_ci95": [
+        0.00044886666666666666,
+        0.0005604433333333334
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Caatinga": {
+      "attempts": 8,
+      "questions": 8,
+      "latency_mean_ms": 4772.25,
+      "latency_median_ms": 4612.0,
+      "latency_p95_ms": 7406.0,
+      "latency_observed_n": 8,
+      "cost_mean_usd": 0.00056827875,
+      "cost_observed_n": 8,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        3647.625,
+        5989.25
+      ],
+      "cost_mean_cluster_ci95": [
+        0.00050875375,
+        0.00062984625
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Cerrado": {
+      "attempts": 10,
+      "questions": 10,
+      "latency_mean_ms": 4579.1,
+      "latency_median_ms": 4399.5,
+      "latency_p95_ms": 10763.0,
+      "latency_observed_n": 10,
+      "cost_mean_usd": 0.0005626625,
+      "cost_observed_n": 8,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.1,
+      "error_rate": 0.1,
+      "latency_mean_cluster_ci95": [
+        2610.8,
+        6650.8
+      ],
+      "cost_mean_cluster_ci95": [
+        0.00046966375,
+        0.00065235
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.3
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Mata Atlântica": {
+      "attempts": 8,
+      "questions": 8,
+      "latency_mean_ms": 4381.25,
+      "latency_median_ms": 3666.5,
+      "latency_p95_ms": 9478.0,
+      "latency_observed_n": 8,
+      "cost_mean_usd": 0.0005158385714285715,
+      "cost_observed_n": 7,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.125,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        2612.375,
+        6308.75
+      ],
+      "cost_mean_cluster_ci95": [
+        0.0004113128571428571,
+        0.0006201971428571428
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.375
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Pampa": {
+      "attempts": 6,
+      "questions": 6,
+      "latency_mean_ms": 4223.166666666667,
+      "latency_median_ms": 3351.0,
+      "latency_p95_ms": 7919.0,
+      "latency_observed_n": 6,
+      "cost_mean_usd": 0.0005109183333333333,
+      "cost_observed_n": 6,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        3028.3333333333335,
+        5887.0
+      ],
+      "cost_mean_cluster_ci95": [
+        0.00046430166666666667,
+        0.00055843
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Pantanal": {
+      "attempts": 10,
+      "questions": 10,
+      "latency_mean_ms": 6571.6,
+      "latency_median_ms": 5255.0,
+      "latency_p95_ms": 14708.0,
+      "latency_observed_n": 10,
+      "cost_mean_usd": 0.000524451,
+      "cost_observed_n": 10,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        4136.3,
+        9262.4
+      ],
+      "cost_mean_cluster_ci95": [
+        0.000462355,
+        0.000582203
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    }
+  },
+  "by_category": {
+    "Associação": {
+      "attempts": 11,
+      "questions": 11,
+      "latency_mean_ms": 7066.272727272727,
+      "latency_median_ms": 7052.0,
+      "latency_p95_ms": 10763.0,
+      "latency_observed_n": 11,
+      "cost_mean_usd": 0.0006479599999999999,
+      "cost_observed_n": 11,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        6169.0,
+        8098.454545454545
+      ],
+      "cost_mean_cluster_ci95": [
+        0.0006192336363636363,
+        0.0006792254545454545
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Factual textual": {
+      "attempts": 14,
+      "questions": 14,
+      "latency_mean_ms": 4614.642857142857,
+      "latency_median_ms": 3718.0,
+      "latency_p95_ms": 14708.0,
+      "latency_observed_n": 14,
+      "cost_mean_usd": 0.0005755936363636364,
+      "cost_observed_n": 11,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.14285714285714285,
+      "error_rate": 0.07142857142857142,
+      "latency_mean_cluster_ci95": [
+        2774.3571428571427,
+        6785.928571428572
+      ],
+      "cost_mean_cluster_ci95": [
+        0.0005270954545454545,
+        0.0006258572727272727
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.35714285714285715
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Sem resposta suficiente": {
+      "attempts": 4,
+      "questions": 4,
+      "latency_mean_ms": 4689.75,
+      "latency_median_ms": 3268.5,
+      "latency_p95_ms": 9173.0,
+      "latency_observed_n": 4,
+      "cost_mean_usd": 0.0005021675,
+      "cost_observed_n": 4,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        3120.75,
+        7680.0
+      ],
+      "cost_mean_cluster_ci95": [
+        0.000424705,
+        0.000570325
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Tabela": {
+      "attempts": 11,
+      "questions": 11,
+      "latency_mean_ms": 3546.909090909091,
+      "latency_median_ms": 2997.0,
+      "latency_p95_ms": 5460.0,
+      "latency_observed_n": 11,
+      "cost_mean_usd": 0.00048133,
+      "cost_observed_n": 11,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        2931.090909090909,
+        4216.181818181818
+      ],
+      "cost_mean_cluster_ci95": [
+        0.0004543072727272727,
+        0.0005135072727272727
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "Visual": {
+      "attempts": 11,
+      "questions": 11,
+      "latency_mean_ms": 4421.181818181818,
+      "latency_median_ms": 4014.0,
+      "latency_p95_ms": 12823.0,
+      "latency_observed_n": 11,
+      "cost_mean_usd": 0.00043290545454545453,
+      "cost_observed_n": 11,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        3201.7272727272725,
+        6270.545454545455
+      ],
+      "cost_mean_cluster_ci95": [
+        0.0003856427272727273,
+        0.0004801663636363636
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    }
+  },
+  "by_repetition": {
+    "1": {
+      "attempts": 51,
+      "questions": 51,
+      "latency_mean_ms": 4877.294117647059,
+      "latency_median_ms": 4125.0,
+      "latency_p95_ms": 10763.0,
+      "latency_observed_n": 51,
+      "cost_mean_usd": 0.0005317572916666666,
+      "cost_observed_n": 48,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0392156862745098,
+      "error_rate": 0.0196078431372549,
+      "latency_mean_cluster_ci95": [
+        4124.117647058823,
+        5736.098039215686
+      ],
+      "cost_mean_cluster_ci95": [
+        0.0005028775,
+        0.000559484375
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.09803921568627451
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    }
+  },
+  "by_route": {
+    "CATALOGO": {
+      "attempts": 2,
+      "questions": 2,
+      "latency_mean_ms": 373.0,
+      "latency_median_ms": 373.0,
+      "latency_p95_ms": 479.0,
+      "latency_observed_n": 2,
+      "cost_mean_usd": "NA",
+      "cost_observed_n": 0,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 1.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        267.0,
+        479.0
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        1.0,
+        1.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "NA": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 6.0,
+      "latency_median_ms": 6.0,
+      "latency_p95_ms": 6.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": "NA",
+      "cost_observed_n": 0,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 1.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "RAG_COM_EVIDENCIA": {
+      "attempts": 48,
+      "questions": 48,
+      "latency_mean_ms": 5166.458333333333,
+      "latency_median_ms": 4388.5,
+      "latency_p95_ms": 10763.0,
+      "latency_observed_n": 48,
+      "cost_mean_usd": 0.0005317572916666666,
+      "cost_observed_n": 48,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        4427.020833333333,
+        5974.583333333333
+      ],
+      "cost_mean_cluster_ci95": [
+        0.0005028775,
+        0.000559484375
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    }
+  },
+  "by_failure": {
+    "NA": {
+      "attempts": 48,
+      "questions": 48,
+      "latency_mean_ms": 5166.458333333333,
+      "latency_median_ms": 4388.5,
+      "latency_p95_ms": 10763.0,
+      "latency_observed_n": 48,
+      "cost_mean_usd": 0.0005317572916666666,
+      "cost_observed_n": 48,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        4427.020833333333,
+        5974.583333333333
+      ],
+      "cost_mean_cluster_ci95": [
+        0.0005028775,
+        0.000559484375
+      ],
+      "routing_failure_cluster_ci95": [
+        0.0,
+        0.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "ROTA_CATALOGO_INDEVIDA": {
+      "attempts": 2,
+      "questions": 2,
+      "latency_mean_ms": 373.0,
+      "latency_median_ms": 373.0,
+      "latency_p95_ms": 479.0,
+      "latency_observed_n": 2,
+      "cost_mean_usd": "NA",
+      "cost_observed_n": 0,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 1.0,
+      "error_rate": 0.0,
+      "latency_mean_cluster_ci95": [
+        267.0,
+        479.0
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        1.0,
+        1.0
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    },
+    "SEGURANCA_OU_LIMITE_DE_TAXA;EXECUCAO_N8N_NAO_OBSERVAVEL": {
+      "attempts": 1,
+      "questions": 1,
+      "latency_mean_ms": 6.0,
+      "latency_median_ms": 6.0,
+      "latency_p95_ms": 6.0,
+      "latency_observed_n": 1,
+      "cost_mean_usd": "NA",
+      "cost_observed_n": 0,
+      "factual_2_rate": "NA",
+      "factual_1_rate": "NA",
+      "factual_0_rate": "NA",
+      "adequate_abstention_rate": "NA",
+      "routing_failure_rate": 0.0,
+      "error_rate": 1.0,
+      "latency_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "cost_mean_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "routing_failure_cluster_ci95": [
+        "NA",
+        "NA"
+      ],
+      "factual_2_cluster_ci95": [
+        "NA",
+        "NA"
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+autorizacao*.json
+resultados/tentativas/
+resultados/baseline.json
+resultados/retomada/baseline.json
+resultados/retomada/tentativas/
+resultados/retomada/intencoes/
+resultados/retomada/lotes/
+resultados/retomada/.execution.lock
+*.env

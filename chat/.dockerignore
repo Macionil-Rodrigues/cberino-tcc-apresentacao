@@ -1,0 +1,9 @@
+.git
+.gitignore
+.env
+node_modules
+npm-debug.log*
+coverage
+public/assets/logo/originals
+public/assets/cberino/originals
+

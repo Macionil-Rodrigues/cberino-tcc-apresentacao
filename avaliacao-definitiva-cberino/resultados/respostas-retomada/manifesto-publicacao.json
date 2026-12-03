@@ -1,0 +1,79 @@
+{
+  "experiment_id": "CBERINO-DEFINITIVO-180-V1-RETOMADA",
+  "recorded_total": 180,
+  "initial_records": 51,
+  "continuation_records": 129,
+  "batch_count": 6,
+  "routes": {
+    "RAG_COM_EVIDENCIA": 125,
+    "CATALOGO": 4
+  },
+  "previous_publication_manifest_sha256": "d397c48023bbbcfa3f3a8f6f06e90cf12fe9bf08a892eba787f558e1c0e18268",
+  "files": [
+    {
+      "file": "parte-01.jsonl",
+      "records": 10,
+      "sha256": "80b1bbedfb9d21968e20d21e57e998f32db042cdbe3d3b144ac5a8ce4465ad39"
+    },
+    {
+      "file": "parte-02.jsonl",
+      "records": 10,
+      "sha256": "60220fc5d0929655f92111e913d5825efd7ccb48ae3327e8ecb8ebf629e48441"
+    },
+    {
+      "file": "parte-03.jsonl",
+      "records": 10,
+      "sha256": "94d9e445b901764fe3be87fc0bc887699223a257ed64c83c897e419bb2848d44"
+    },
+    {
+      "file": "parte-04.jsonl",
+      "records": 10,
+      "sha256": "b0f5325ee1cc888a7bde74198e170abfd34532de0a10533a12701170f27298a8"
+    },
+    {
+      "file": "parte-05.jsonl",
+      "records": 10,
+      "sha256": "79a16d4478e8f3e4c6544d815b4d8dc3788640b9e0de6e7aae1f0a4add27f46a"
+    },
+    {
+      "file": "parte-06.jsonl",
+      "records": 10,
+      "sha256": "e8ecae60c854daac7f80d64e39c3972aa25a2b74225ee746c0676190716ed31a"
+    },
+    {
+      "file": "parte-07.jsonl",
+      "records": 10,
+      "sha256": "801c86a3121235881cdd8e8c446b00b90c92cef81031645106465bf9bd5661d7"
+    },
+    {
+      "file": "parte-08.jsonl",
+      "records": 10,
+      "sha256": "0821285f4a91a9040639d08e47c535569ca3046d43f17f67b7531d79a1afb500"
+    },
+    {
+      "file": "parte-09.jsonl",
+      "records": 10,
+      "sha256": "8c676d6562a48ab3aa45e36308f008527d649bce96c9860b5fd0961dd0eccce9"
+    },
+    {
+      "file": "parte-10.jsonl",
+      "records": 10,
+      "sha256": "517e77c2f0a9ee1c07e4f7abb5e15cbc380ad0d914480e8b1188dbf6a618a8ef"
+    },
+    {
+      "file": "parte-11.jsonl",
+      "records": 10,
+      "sha256": "7b0ad88da97dd21751cce4acb8a1afa2ca46e0c6714ea106de66a75e0ec00035"
+    },
+    {
+      "file": "parte-12.jsonl",
+      "records": 10,
+      "sha256": "320b1e0efc0353f684c08eb1763bec885a8ba987939d035facb110ec9c8d7753"
+    },
+    {
+      "file": "parte-13.jsonl",
+      "records": 9,
+      "sha256": "0a7be2bc132ee65934c0c464959c90f474a77a443a40cb8b3bbd789635035670"
+    }
+  ]
+}

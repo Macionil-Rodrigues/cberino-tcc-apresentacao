@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Chat educacional Cberino.">
+    <meta name="theme-color" content="#194f25">
+    <title>Cberino</title>
+    <link rel="icon" type="image/png" href="/assets/cberino/environment.png">
+    <link rel="stylesheet" href="/css/styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#messageInput">Ir para a conversa</a>
+
+    <main>
+      <section class="host-stage" aria-labelledby="hostTitle">
+        <div class="host-copy">
+          <h1 id="hostTitle">Converse com o Cberino</h1>
+        </div>
+        <img
+          class="host-character"
+          src="/assets/cberino/environment.png"
+          alt="Cberino abraçando o planeta Terra"
+        >
+      </section>
+    </main>
+
+    <button
+      class="chat-launcher"
+      id="chatLauncher"
+      type="button"
+      aria-controls="chatPanel"
+      aria-expanded="false"
+      aria-label="Abrir conversa com o Cberino"
+      title="Abrir conversa com o Cberino"
+    >
+      <img
+        id="launcherCberinoImage"
+        src="/assets/cberino/proud.png"
+        alt=""
+        aria-hidden="true"
+      >
+    </button>
+
+    <aside
+      class="chat-panel"
+      id="chatPanel"
+      role="dialog"
+      aria-labelledby="chatTitle"
+      hidden
+    >
+      <header class="chat-header">
+        <img
+          class="chat-logo"
+          src="/assets/cberino/proud.png"
+          alt="Cberino"
+        >
+        <div class="chat-heading">
+          <h2 id="chatTitle">Cberino</h2>
+        </div>
+        <div class="window-actions">
+          <button
+            class="icon-button"
+            id="minimizeButton"
+            type="button"
+            aria-label="Minimizar conversa"
+            aria-expanded="true"
+            title="Minimizar"
+            hidden
+          >
+            <span aria-hidden="true">−</span>
+          </button>
+          <button
+            class="icon-button"
+            id="closeButton"
+            type="button"
+            aria-label="Fechar conversa"
+            title="Fechar"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="cberino-presence" aria-label="Estado do Cberino">
+        <img
+          id="cberinoImage"
+          src="/assets/cberino/proud.png"
+          alt=""
+          aria-hidden="true"
+        >
+        <p id="cberinoStateText" class="sr-only" aria-live="polite">Cberino está disponível.</p>
+      </section>
+
+      <div
+        class="message-history"
+        id="messageHistory"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        tabindex="0"
+      >
+        <article class="message message-assistant">
+          <span class="message-author">Cberino</span>
+          <p>Olá! Sou o Cberino. Já posso ajudar com os livros disponíveis no acervo.</p>
+        </article>
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator" role="status" hidden>
+        <span class="sr-only">Cberino está preparando uma resposta.</span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </div>
+
+      <form class="message-form" id="messageForm" novalidate>
+        <label for="messageInput">Sua mensagem</label>
+        <div class="composer">
+          <textarea
+            id="messageInput"
+            name="message"
+            rows="1"
+            maxlength="2000"
+            placeholder="Pergunte ao Cberino"
+            autocomplete="off"
+            required
+          ></textarea>
+          <button class="send-button" id="sendButton" type="submit" aria-label="Enviar mensagem">
+            <span aria-hidden="true">↑</span>
+          </button>
+        </div>
+        <div class="composer-meta">
+          <p id="formError" role="alert" hidden></p>
+          <span id="characterCount" aria-live="off">0/2000</span>
+        </div>
+        <p class="mock-footnote">Prévia em testes: respondo com fontes dos livros já processados. Confira sempre o PDF indicado.</p>
+      </form>
+    </aside>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

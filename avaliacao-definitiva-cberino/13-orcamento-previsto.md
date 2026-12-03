@@ -1,0 +1,9 @@
+# Orçamento preliminar das 180 consultas
+
+Piloto completo: seis tentativas, cinco respostas RAG cobradas e uma rota de catálogo. Custo estimado total US$ 0,00234188, incluindo US$ 0,00000308 de embeddings estimados. Média observada por tentativa US$ 0,00039031; projeção linear para 180 = **US$ 0,07026**. Essa média inclui uma rota sem resposta RAG e pode subestimar o conjunto definitivo.
+
+Cenário conservador com as cinco chamadas RAG: custo registrado de resposta aproximado `(0,00234188 − 0,00000308) / 5 = US$ 0,00046776` por chamada; embeddings médios das cinco chamadas aproximados `US$ 0,000000616`. Para 180 chamadas RAG, **US$ 0,08431**. Usando o maior custo total observado entre as seis tentativas, cerca de US$ 0,00049980, o total seria **US$ 0,08996**. O máximo histórico de resposta citado no protocolo do piloto, US$ 0,00080235, projetaria **US$ 0,14442** antes de embeddings.
+
+**Teto preliminar a submeter à aprovação: US$ 0,30 para o chatbot**, cerca de 3,6× a projeção de cinco chamadas RAG. O teto é verificado entre consultas por custo observado agregado; uma chamada já iniciada pode ultrapassá-lo. Este valor não é autorização. Recalcular se preços, modelo, prompt ou configuração mudarem; mudança efetiva bloqueia a avaliação congelada.
+
+RAGAS: custo `NA` antes de fixar versão, modelo avaliador, parâmetros, textos e contagem de chamadas; requer orçamento e autorização separados. Infraestrutura: `NA` sem rateio. Fatura efetiva: `NA` sem extrato. Ingestão documental fica excluída do custo por pergunta. Os preços oficiais de referência são [GPT-4o mini](https://developers.openai.com/api/docs/models/gpt-4o-mini) e [text-embedding-3-small](https://developers.openai.com/api/docs/models/text-embedding-3-small); eventos do banco guardam os preços usados à época. O modelo do piloto aparece como deprecated na documentação atual, risco de disponibilidade a ser checado antes do envio.

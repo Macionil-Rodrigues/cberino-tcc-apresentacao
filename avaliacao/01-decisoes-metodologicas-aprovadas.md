@@ -1,0 +1,9 @@
+# Decisões metodológicas aprovadas pelo proprietário
+
+Em 17/11/2026, o proprietário aprovou a curadoria técnica das 60 perguntas, os gabaritos existentes e o emprego das unidades rotuladas `G` como gold para os cálculos. Também dispensou a exigência de dois avaliadores humanos independentes para prosseguir. A dispensa reduz a validação interavaliador e deve acompanhar qualquer publicação dos indicadores. Não significa que as 180 respostas ou as 285 citações tenham recebido avaliação humana.
+
+As 69 linhas `G` da curadoria são aceitas tal como registradas. Rótulos `PARCIAL` (8), `APOIO` (12) e `PROVISORIO` (1) continuam distintos; nenhuma unidade é promovida a `G`. As oito questões Q06, Q07, Q16, Q35, Q36, Q46, Q56 e Q57 não possuem gold suficiente e mantêm recuperação `NA`. Sete são lacunas visuais reais do índice. Q35 usa o valor correto **24.951 km²** pelas células `365.205 − 340.254` da Tabela 3, embora a narrativa do PDF informe 28.622 km²; a divergência é descrita sem alterar a fonte ou o rótulo provisório.
+
+As seis perguntas negativas Q10, Q20, Q30, Q40, Q50 e Q60 têm gold vazio por desenho e são avaliadas pela abstenção. As seis rotas de catálogo indevidas, Q21 e Q33 em três rodadas, são falhas ponta a ponta. R1-Q23 continua HTTP 429, sem imputação de nota factual zero. Os 180 registros originais, respostas, perguntas, gabaritos, PDFs e configuração do Cberino permaneceram intactos.
+
+**Unidades de análise:** 180 tentativas para operação; 173 rotas RAG para citações; 131 tentativas de 44 questões com `G` calculável para Recall/Precision/Hit@6; 155 respostas positivas RAG para propostas factuais e para eventual RAGAS; 18 tentativas negativas para abstenção. A média por pergunta precede a agregação inferencial das três repetições. Os arquivos de julgamento automático são propostas de IA, nunca pareceres humanos.
